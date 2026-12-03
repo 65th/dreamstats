@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "1a802691581b1e70da13b6970dc8fdb5",
+    "content-hash": "5243f338729ebc5d7ffe0ef404a7c012",
     "packages": [
         {
             "name": "container-interop/container-interop",
@@ -2651,8 +2651,11 @@
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {
+        "php": "^8.5",
         "ext-pdo": "*",
-        "ext-json": "*"
+        "ext-json": "*",
+        "ext-pdo_pgsql": "*",
+        "ext-session": "*"
     },
     "platform-dev": {},
     "plugin-api-version": "2.11.0"
