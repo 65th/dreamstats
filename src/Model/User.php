@@ -5,9 +5,9 @@ class User
 {
 
     public static $users = [
-        'Awake' => [
-            'username' => 'Awake',
-            'password' => 'woMuOQOGEkIds',
+        'qwe' => [
+            'username' => 'qwe',
+            'password' => 'woMuOQOGEkIds', // 123, i hope i'll implement normal users db if decide to deploy it somewhere
             'admin' => true
         ]
     ];

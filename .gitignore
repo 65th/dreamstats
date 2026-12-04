@@ -4,3 +4,4 @@ vendor/
 *.iml
 web/local/
 db/*.db
+.phpunit.result.cache
