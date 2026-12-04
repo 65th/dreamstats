@@ -3,3 +3,4 @@ vendor/
 .idea
 *.iml
 web/local/
+db/*.db
