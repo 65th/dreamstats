@@ -12,7 +12,7 @@
     {% include 'playerHeader.twig' %}
     <div class="row my-row">
         <div class="col-sm-12">
-            <table class="my-table table-bordered table-striped">
+            <table class="table table-sm w-auto table-bordered table-striped">
                 {% for race, stat in player.statistics['byRace'] %}
                     <tr>
                         <td><img src="/img/race/{{ race }}.gif"></td>
@@ -48,17 +48,17 @@
 </div>
 
 <script>
-    $("document").ready(function () {
-        let vsEl = $("#vs");
-        initCheckStatsUrl($(vsEl).val());
-        $(vsEl).change(function () {
-            let playerId = $(this).val();
+    $(function () {
+        const vsEl = $('#vs');
+        initCheckStatsUrl(vsEl.val());
+        vsEl.on('change', function () {
+            const playerId = $(this).val();
             initCheckStatsUrl(playerId);
-        })
+        });
     });
 
     function initCheckStatsUrl(playerId) {
-        $("#check-stats").attr("href", `${window.location.href}/vs/${playerId}`);
+        $('#check-stats').attr('href', `${window.location.href}/vs/${playerId}`);
     }
 </script>
 

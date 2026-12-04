@@ -14,40 +14,37 @@
 <div class="container-fluid">
     <div class="row">
         <div class="col-md-12">
-            <form class="form-inline" id="at-match" method="POST">
+            <form class="d-flex flex-wrap align-items-center gap-2" id="at-match" method="POST">
                 {% if atMatch %}
                     <input type="hidden" id="at-match-id" class="id" name="id" value="{{ atMatch.id }}">
                 {% endif %}
-                <select class="form-control mr-sm-2" id="player1" name="player1">
+                <select class="form-select w-auto" id="player1" name="player1">
                     {% for player in players|filter(player => player.isFromDreams or atMatch.player1.id == player.id) %}
                         <option value="{{ player.id }}" {{ atMatch.player1.id == player.id ? "selected" }}>{{ player.nickname }}</option>
                     {% endfor %}
                 </select>
-                <span class="mr-sm-2"></span>
-                <select class="form-control mr-sm-2" id="player2" name="player2">
+                <select class="form-select w-auto" id="player2" name="player2">
                     {% for player in players|filter(player => player.isFromDreams or atMatch.player2.id == player.id) %}
                         <option value="{{ player.id }}" {{ atMatch.player2.id == player.id ? "selected" }}>{{ player.nickname }}</option>
                     {% endfor %}
                 </select>
-                <strong class="ml-sm-2 mr-sm-2">vs</strong>
-                <select class="form-control mr-sm-2" id="opponent1" name="opponent1">
+                <strong>vs</strong>
+                <select class="form-select w-auto" id="opponent1" name="opponent1">
                     {% for player in players %}
                         <option value="{{ player.id }}" {{ atMatch.opponent1.id == player.id ? "selected" }}>{{ player.nickname }}</option>
                     {% endfor %}
                 </select>
-                <span class="mr-sm-2"></span>
-                <select class="form-control mr-sm-2" id="opponent2" name="opponent2">
+                <select class="form-select w-auto" id="opponent2" name="opponent2">
                     {% for player in players %}
                         <option value="{{ player.id }}" {{ atMatch.opponent2.id == player.id ? "selected" }}>{{ player.nickname }}</option>
                     {% endfor %}
                 </select>
-                <span class="mr-sm-2"></span>
-                <select class="form-control mr-sm-2" id="event" name="event">
+                <select class="form-select w-auto" id="event" name="event">
                     {% for event in events %}
                         <option value="{{ event.id }}" {{ atMatch.event.id == event.id ? "selected" }}>{{ event.name }}</option>
                     {% endfor %}
                 </select>
-                <button id="post-btn" type="submit" class=" ml-sm-2 btn btn-primary">Submit</button>
+                <button id="post-btn" type="submit" class="btn btn-primary">Submit</button>
             </form>
         </div>
     </div>
@@ -61,14 +58,14 @@
     <div id="at-game-template">
         <div class="row game mb-2">
             <div class="col-sm-12">
-                <form class="form-inline">
+                <form class="d-flex flex-wrap align-items-center gap-2">
                     {{ _self.selectRace('player1-race') }}
                     {{ _self.selectRace('player2-race') }}
-                    <strong class="mr-2">vs</strong>
+                    <strong>vs</strong>
                     {{ _self.selectRace('opponent1-race') }}
                     {{ _self.selectRace('opponent2-race') }}
-                    <input class="form-control map mr-2" placeholder="Map">
-                    <div class="form-check form-check-inline mr-2">
+                    <input class="form-control map w-auto" placeholder="Map">
+                    <div class="form-check m-0">
                         <label class="form-check-label">
                             <input class="form-check-input win" type="checkbox" value="1">
                             Win?
@@ -87,8 +84,8 @@
     }
 
     addGame();
-    $('#add-game-btn').click(() => addGame());
-    $('#post-btn').click(async function (e) {
+    $('#add-game-btn').on('click', addGame);
+    $('#post-btn').on('click', async function (e) {
         e.preventDefault();
         const games = [];
         $('#games-wrapper .game').each(function () {
@@ -139,12 +136,12 @@
         $(this).parents('.game').remove();
     });
 
-    $('#at-match select').select2({theme: 'bootstrap4'});
+    $('#at-match select').select2();
 </script>
 </body>
 </html>
 {% macro selectRace(cssClass, selectedRace) %}
-    <select class="form-control mr-sm-2 {{ cssClass }}" name="race">
+    <select class="form-select w-auto {{ cssClass }}" name="race">
         <option value="h" {{ selectedRace == "h" ? "selected" }}>Human</option>
         <option value="o" {{ selectedRace == "o" ? "selected" }}>Orc</option>
         <option value="u" {{ selectedRace == "u" ? "selected" }}>Undead</option>

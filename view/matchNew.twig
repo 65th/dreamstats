@@ -12,23 +12,23 @@
             <div class="alert alert-success" style="display: none;">
                 <span id="alert-text"></span>
             </div>
-            <form class="form-inline" method="POST">
+            <form class="d-flex flex-wrap align-items-center gap-2" method="POST">
                 {% if match %}
                     <input type="hidden" name="id" value="{{ match.id }}">
                 {% endif %}
-                <select class="form-control mr-sm-2" name="player">
+                <select class="form-select w-auto" name="player">
                     {% for player in players|filter(player => player.isFromDreams or match.player.id == player.id) %}
                         <option value="{{ player.id }}" {{ match.player.id == player.id ? "selected" }}>{{ player.nickname }}</option>
                     {% endfor %}
                 </select>
-                <input id="wins" type="text" class="score-input form-control mr-sm-2 points-input" name="wins" value="{{ match.score.wins }}">
-                <input id="loses" type="text" class="score-input form-control mr-sm-2 points-input" name="loses" value="{{ match.score.loses }}">
-                <select class="form-control mr-sm-2" name="enemy">
+                <input id="wins" type="text" class="score-input form-control w-auto points-input" name="wins" value="{{ match.score.wins }}">
+                <input id="loses" type="text" class="score-input form-control w-auto points-input" name="loses" value="{{ match.score.loses }}">
+                <select class="form-select w-auto" name="enemy">
                     {% for player in players %}
                         <option value="{{ player.id }}" {{ match.enemy.id == player.id ? "selected" }}>{{ player.nickname }}</option>
                     {% endfor %}
                 </select>
-                <select class="form-control mr-sm-2" name="event">
+                <select class="form-select w-auto" name="event">
                     {% for event in events %}
                         <option value="{{ event.id }}" {{ match.event.id == event.id ? "selected" }}>{{ event.name }}</option>
                     {% endfor %}
@@ -39,26 +39,26 @@
     </div>
 </div>
 <script>
-    $("document").ready(function () {
-        $("#post-btn").click(function (e) {
+    $(function () {
+        $('#post-btn').on('click', function (e) {
             e.preventDefault();
-            var btn = this;
-            $(this).prop("disabled", true);
+            const btn = this;
+            $(this).prop('disabled', true);
             $.ajax({
-                method: "POST",
-                url: "/../api/match",
-                data: $("form").serialize(),
-                accepts: "application/json"
-            }).done(function(response) {
-                let match = response.match;
-                $("#alert-text").html(`Saved: ${match.player.nickname} ${match.score.wins} - ${match.score.loses} ${match.enemy.nickname} @ ${match.event.name}`);
-                $(".alert").show();
+                method: 'POST',
+                url: '/../api/match',
+                data: $('form').serialize(),
+                accepts: 'application/json'
+            }).done(function (response) {
+                const match = response.match;
+                $('#alert-text').text(`Saved: ${match.player.nickname} ${match.score.wins} - ${match.score.loses} ${match.enemy.nickname} @ ${match.event.name}`);
+                $('.alert').show();
             }).fail(function() {
-                alert("GG");
+                alert('GG');
             }).always(function() {
-               $(btn).prop("disabled", false);
+                $(btn).prop('disabled', false);
             });
-        })
+        });
     });
 </script>
 </body>
