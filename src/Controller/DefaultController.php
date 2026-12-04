@@ -11,12 +11,12 @@ abstract class DefaultController
     /**
      * @var Twig
      */
-    protected $view;
+    protected Twig $view;
     protected $options;
 
-    public function __construct($container)
+    public function __construct(Twig $view)
     {
-        $this->view = $container['view'];
+        $this->view = $view;
         $this->options = [
             'currentUser' => User::getCurrentUser()
         ];

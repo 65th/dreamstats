@@ -9,6 +9,7 @@ use Dreamstats\Service\MatchService;
 use Dreamstats\Service\PlayerService;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use Slim\Views\Twig;
 
 class PlayerController extends DefaultController
 {
@@ -22,16 +23,16 @@ class PlayerController extends DefaultController
     private $matchService;
 
 
-    public function __construct($container)
+    public function __construct(Twig $view, PlayerService $playerService, MatchService $matchService)
     {
-        parent::__construct($container);
-        $this->playerService = $container['playerService'];
-        $this->matchService = $container['matchService'];
+        parent::__construct($view);
+        $this->playerService = $playerService;
+        $this->matchService = $matchService;
     }
 
-    public function show(Request $req, Response $res)
+    public function show(Request $request, Response $response)
     {
-        $id = $req->getAttribute('id');
+        $id = $request->getAttribute('id');
         $player = $this->playerService->findById($id);
         $matches = $this->matchService->findByPlayer($player);
         $statistics = new Statistics($matches);
@@ -40,36 +41,36 @@ class PlayerController extends DefaultController
 
         $this->options += ["player" => $player, "matches" => $matches, "dreamsPlayers" => $dreamsPlayers];
 
-        return $this->render($res, 'player.twig');
+        return $this->render($response, 'player.twig');
     }
 
-    public function showRegisterForm(Request $req, Response $res)
+    public function showRegisterForm(Response $response)
     {
-        $forbidden = $this->forbidIfNotAdmin($res);
+        $forbidden = $this->forbidIfNotAdmin($response);
         if ($forbidden) return $forbidden;
 
         $this->options += ['countries' => Countries::all()];
-        return $this->render($res, 'playerRegister.twig');
+        return $this->render($response, 'playerRegister.twig');
     }
 
-    public function showEditForm(Request $req, Response $res)
+    public function showEditForm(Request $request, Response $response)
     {
-        $forbidden = $this->forbidIfNotAdmin($res);
+        $forbidden = $this->forbidIfNotAdmin($response);
         if ($forbidden) return $forbidden;
 
-        $id = $req->getAttribute('id');
+        $id = $request->getAttribute('id');
         $player = $this->playerService->findById($id);
         $this->options += ['player' => $player, 'countries' => Countries::all()];
 
-        return $this->render($res, 'playerRegister.twig');
+        return $this->render($response, 'playerRegister.twig');
     }
 
-    public function register(Request $req, Response $res)
+    public function register(Request $request, Response $response)
     {
-        $forbidden = $this->forbidIfNotAdmin($res);
+        $forbidden = $this->forbidIfNotAdmin($response);
         if ($forbidden) return $forbidden;
 
-        $data = $req->getParsedBody();
+        $data = $request->getParsedBody();
         $player = new Player();
         $player->nickname = $data['nickname'];
         $player->race = $data['race'];
@@ -85,18 +86,18 @@ class PlayerController extends DefaultController
 
         $this->options += ["player" => $player, "countries" => Countries::all()];
 
-        return $res->withHeader('Location', "/player/$player->id/edit")->withStatus(302);
+        return $response->withHeader('Location', "/player/$player->id/edit")->withStatus(302);
     }
 
-    public function compare(Request $req, Response $res)
+    public function compare(Request $request, Response $response)
     {
-        $player = $this->playerService->findById($req->getAttribute("playerId"));
-        $enemy = $this->playerService->findById($req->getAttribute("enemyId"));
+        $player = $this->playerService->findById($request->getAttribute("playerId"));
+        $enemy = $this->playerService->findById($request->getAttribute("enemyId"));
         $matches = $this->matchService->findByPlayers($player, $enemy);
         $statistics = new Statistics($matches);
 
         $this->options += ["player" => $player, "enemy" => $enemy, "matches" => $matches, "statistics" => $statistics->get()];
 
-        return $this->render($res, "playerCompare.twig");
+        return $this->render($response, "playerCompare.twig");
     }
 }

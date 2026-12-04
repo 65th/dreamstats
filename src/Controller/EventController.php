@@ -8,6 +8,7 @@ use Dreamstats\Service\EventService;
 use Dreamstats\Service\MatchService;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use Slim\Views\Twig;
 
 class EventController extends DefaultController
 {
@@ -19,31 +20,31 @@ class EventController extends DefaultController
     private MatchService $matchService;
     private ATMatchService $atMatchService;
 
-    public function __construct($container)
+    public function __construct(Twig $view, EventService $eventService, MatchService $matchService, ATMatchService $atMatchService)
     {
-        parent::__construct($container);
-        $this->eventService = $container['eventService'];
-        $this->matchService = $container['matchService'];
-        $this->atMatchService = $container['atMatchService'];
+        parent::__construct($view);
+        $this->eventService = $eventService;
+        $this->matchService = $matchService;
+        $this->atMatchService = $atMatchService;
     }
 
-    public function show(Request $req, Response $res)
+    public function show(Request $request, Response $response)
     {
-        $id = (int)$req->getAttribute('id');
+        $id = (int)$request->getAttribute('id');
         $event = $this->eventService->findById($id);
         if (!$event) {
-            $res->getBody()->write('Not found');
-            return $res->withStatus(404);
+            $response->getBody()->write('Not found');
+            return $response->withStatus(404);
         }
         $this->options += [
             'event' => $event,
             'matches' => $this->matchService->findByEventId($id),
             'atMatches' => $this->atMatchService->findByEventId($id)
         ];
-        return $this->render($res, 'event.twig');
+        return $this->render($response, 'event.twig');
     }
 
-    public function showAll(Request $request, Response $response)
+    public function showAll(Response $response)
     {
         $this->options['events'] = $this->eventService->findAll();
         return $this->render($response, 'events.twig');
@@ -61,20 +62,20 @@ class EventController extends DefaultController
         return $response->withStatus(202);
     }
 
-    public function showRegisterPage(Request $req, Response $res)
+    public function showRegisterPage(Response $response)
     {
-        $forbidden = $this->forbidIfNotAdmin($res);
+        $forbidden = $this->forbidIfNotAdmin($response);
         if ($forbidden) return $forbidden;
 
-        return $this->render($res, 'eventRegister.twig');
+        return $this->render($response, 'eventRegister.twig');
     }
 
-    public function register(Request $req, Response $res)
+    public function register(Request $request, Response $response)
     {
-        $forbidden = $this->forbidIfNotAdmin($res);
+        $forbidden = $this->forbidIfNotAdmin($response);
         if ($forbidden) return $forbidden;
 
-        $data = $req->getParsedBody();
+        $data = $request->getParsedBody();
         $event = new Event();
         $event->name = $data['name'];
         $event->date = $data['date'];
@@ -82,7 +83,7 @@ class EventController extends DefaultController
         $this->eventService->insert($event);
 
         $this->options['event'] = $event;
-        return $this->render($res, 'eventRegister.twig');
+        return $this->render($response, 'eventRegister.twig');
     }
 
 }

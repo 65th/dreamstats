@@ -9,7 +9,7 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 class LoginController extends DefaultController
 {
 
-    public function showLoginPage(Request $req, Response $res)
+    public function showLoginPage(Response $response)
     {
         $message = null;
         if (isset($_SESSION['loginMessage'])) {
@@ -19,12 +19,12 @@ class LoginController extends DefaultController
 
         $this->options['message'] = $message;
 
-        return $this->render($res, 'login.twig');
+        return $this->render($response, 'login.twig');
     }
 
-    public function login(Request $req, Response $res)
+    public function login(Request $request, Response $response)
     {
-        $data = $req->getParsedBody();
+        $data = $request->getParsedBody();
         $username = $data['username'];
         $password = $data['password'];
 
@@ -36,16 +36,16 @@ class LoginController extends DefaultController
             $_SESSION['loginMessage'] = "No such user or password is invalid";
         }
 
-        return $res->withHeader('Location', '/login')->withStatus(302);
+        return $response->withHeader('Location', '/login')->withStatus(302);
     }
 
-    public function logout(Request $req, Response $res)
+    public function logout(Response $response)
     {
         session_destroy();
         session_start();
         $_SESSION['loginMessage'] = "Logged out";
 
-        return $res->withHeader('Location', '/login')->withStatus(302);
+        return $response->withHeader('Location', '/login')->withStatus(302);
     }
 
 }

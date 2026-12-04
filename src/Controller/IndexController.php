@@ -6,7 +6,7 @@ use Dreamstats\Model\Statistics;
 use Dreamstats\Service\MatchService;
 use Dreamstats\Service\PlayerService;
 use Psr\Http\Message\ResponseInterface as Response;
-use Psr\Http\Message\ServerRequestInterface as Request;
+use Slim\Views\Twig;
 
 class IndexController extends DefaultController
 {
@@ -24,15 +24,15 @@ class IndexController extends DefaultController
      */
     private $matchService;
 
-    public function __construct($container)
+    public function __construct(Twig $view, PlayerService $playerService, MatchService $matchService)
     {
-        parent::__construct($container);
-        $this->playerService = $container['playerService'];
-        $this->matchService = $container['matchService'];
+        parent::__construct($view);
+        $this->playerService = $playerService;
+        $this->matchService = $matchService;
     }
 
 
-    public function index(Request $req, Response $res)
+    public function index(Response $response)
     {
         $players = $this->playerService->findAll(true);
         foreach ($players as $player) {
@@ -43,6 +43,6 @@ class IndexController extends DefaultController
 
         $this->options['players'] = $players;
 
-        return $this->render($res, 'index.twig');
+        return $this->render($response, 'index.twig');
     }
 }

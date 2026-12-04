@@ -12,6 +12,7 @@ use Dreamstats\Service\PlayerService;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use Slim\Views\Twig;
 
 class ATMatchController extends DefaultController
 {
@@ -19,17 +20,16 @@ class ATMatchController extends DefaultController
     private PlayerService $playerService;
     private EventService $eventService;
 
-    public function __construct($container)
+    public function __construct(Twig $view, ATMatchService $atMatchService, PlayerService $playerService, EventService $eventService)
     {
-        parent::__construct($container);
-        $this->atMatchService = $container['atMatchService'];
-        $this->playerService = $container['playerService'];
-        $this->eventService = $container['eventService'];
+        parent::__construct($view);
+        $this->atMatchService = $atMatchService;
+        $this->playerService = $playerService;
+        $this->eventService = $eventService;
     }
 
-    public function showPlayerATMatches(ServerRequestInterface $request, ResponseInterface $response, $args)
+    public function showPlayerATMatches(ResponseInterface $response, string $id)
     {
-        $id = $args['id'] ?? null;
         if (!$id) {
             return $response->withStatus(401);
         }
@@ -49,33 +49,32 @@ class ATMatchController extends DefaultController
         return $this->render($response, 'playerAtMatches.twig');
     }
 
-    public function showPairAtMatches(ServerRequestInterface $request, ResponseInterface $response, $args) {
-        $player = $this->playerService->findByName($args['name']);
-        $ally = $this->playerService->findByName($args['ally']);
-        if (!$player || !$ally) {
+    public function showPairAtMatches(ResponseInterface $response, string $name, string $ally) {
+        $player = $this->playerService->findByName($name);
+        $allyPlayer = $this->playerService->findByName($ally);
+        if (!$player || !$allyPlayer) {
             return $response->withStatus(404);
         }
-        $atMatches = $this->atMatchService->findByPair($player->id, $ally->id);
+        $atMatches = $this->atMatchService->findByPair($player->id, $allyPlayer->id);
         foreach ($atMatches as $atMatch) {
             $atMatch->setMainPlayer($player->id);
         }
-        $this->options += ['player' => $player, 'ally' => $ally, 'atMatches' => $atMatches];
+        $this->options += ['player' => $player, 'ally' => $allyPlayer, 'atMatches' => $atMatches];
 
         return $this->render($response, 'atPairMatches.twig');
     }
 
-    public function showAllAt(ServerRequestInterface $request, ResponseInterface $response)
+    public function showAllAt(ResponseInterface $response)
     {
         $this->options += ['atMatches' => $this->atMatchService->findAll()];
         return $this->render($response, 'atMainPage.twig');
     }
 
-    public function showAtMatchForm(ServerRequestInterface $request, ResponseInterface $response, $args)
+    public function showAtMatchForm(ResponseInterface $response, ?string $id = null)
     {
         $forbidden = $this->forbidIfNotAdmin($response);
         if ($forbidden) return $forbidden;
 
-        $id = $args['id'] ?? null;
         if ($id) {
             $atMatch = $this->atMatchService->findById($id);
             if (!$atMatch) {
@@ -91,7 +90,7 @@ class ATMatchController extends DefaultController
         return $this->render($response, 'atMatchNewForm.twig');
     }
 
-    public function updateAtMatch(ServerRequestInterface $request, Response $response, $args) {
+    public function updateAtMatch(ServerRequestInterface $request, Response $response) {
         $forbidden = $this->forbidIfNotAdmin($response);
         if ($forbidden) return $forbidden;
 
@@ -149,9 +148,8 @@ class ATMatchController extends DefaultController
         return $this->jsonResponse($response, $atMatch, 201);
     }
 
-    public function deleteAtMatch(ServerRequestInterface $request, ResponseInterface $response, $args)
+    public function deleteAtMatch(ResponseInterface $response, string $id)
     {
-        $id = $args['id'] ?? null;
         if (!$id) {
             return $response->withStatus(401);
         }

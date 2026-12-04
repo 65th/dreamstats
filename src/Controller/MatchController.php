@@ -9,6 +9,7 @@ use Dreamstats\Service\MatchService;
 use Dreamstats\Service\PlayerService;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use Slim\Views\Twig;
 
 class MatchController extends DefaultController
 {
@@ -25,17 +26,17 @@ class MatchController extends DefaultController
      */
     private $matchService;
 
-    public function __construct($container)
+    public function __construct(Twig $view, PlayerService $playerService, EventService $eventService, MatchService $matchService)
     {
-        parent::__construct($container);
-        $this->playerService = $container['playerService'];
-        $this->eventService = $container['eventService'];
-        $this->matchService = $container['matchService'];
+        parent::__construct($view);
+        $this->playerService = $playerService;
+        $this->eventService = $eventService;
+        $this->matchService = $matchService;
     }
 
-    public function showRegisterForm(Request $req, Response $res)
+    public function showRegisterForm(Response $response)
     {
-        $forbidden = $this->forbidIfNotAdmin($res);
+        $forbidden = $this->forbidIfNotAdmin($response);
         if ($forbidden) return $forbidden;
 
         $players = $this->playerService->findAll();
@@ -46,15 +47,15 @@ class MatchController extends DefaultController
             'events' => $events
         ];
 
-        return $this->render($res, 'matchNew.twig');
+        return $this->render($response, 'matchNew.twig');
     }
 
-    public function showEditForm(Request $req, Response $res)
+    public function showEditForm(Request $request, Response $response)
     {
-        $forbidden = $this->forbidIfNotAdmin($res);
+        $forbidden = $this->forbidIfNotAdmin($response);
         if ($forbidden) return $forbidden;
 
-        $matchId = $req->getAttribute('id');
+        $matchId = $request->getAttribute('id');
         $matchx = $this->matchService->findById($matchId);
 
         $players = $this->playerService->findAll();
@@ -66,15 +67,15 @@ class MatchController extends DefaultController
             'events' => $events
         ];
 
-        return $this->render($res, 'matchNew.twig');
+        return $this->render($response, 'matchNew.twig');
     }
 
-    public function registerApi(Request $req, Response $res)
+    public function registerApi(Request $request, Response $response)
     {
-        $forbidden = $this->forbidIfNotAdmin($res);
+        $forbidden = $this->forbidIfNotAdmin($response);
         if ($forbidden) return $forbidden;
 
-        $data = $req->getParsedBody();
+        $data = $request->getParsedBody();
         $matchx = new TheMatch();
         $matchx->id = !empty($data['id']) ? $data['id'] : null;
         $matchx->player = $this->playerService->findById($data['player']);
@@ -88,7 +89,7 @@ class MatchController extends DefaultController
             $matchx->id = $this->matchService->insert($matchx);
         }
 
-        return $this->jsonResponse($res, ["match" => $matchx]);
+        return $this->jsonResponse($response, ["match" => $matchx]);
     }
 
 }
