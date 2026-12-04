@@ -1,5 +1,5 @@
 {% import 'macro/playerMacro.twig' as pm %}
-<table class="my-table table-bordered table-striped">
+<table class="table table-sm w-auto table-bordered table-striped">
     {% for match in matches %}
         <tr>
             <td class="{{ match.score.wins > match.score.loses ? "winner" }}">{{ pm.player(match.player) }}</td>
