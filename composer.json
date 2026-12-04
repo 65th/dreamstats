@@ -3,13 +3,14 @@
   "description": "Statistics",
   "require": {
     "php": "^8.5",
-    "slim/slim": "3.8.1",
-    "slim/twig-view": "2.2.0",
+    "slim/slim": "^4.0",
+    "slim/twig-view": "^3.0",
     "ext-pdo": "*",
     "ext-json": "*",
     "ext-pdo_pgsql": "*",
     "ext-pdo_sqlite": "*",
-    "ext-session": "*"
+    "ext-session": "*",
+    "slim/psr7": "^1.6"
   },
   "autoload": {
     "psr-4": {

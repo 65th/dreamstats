@@ -19,13 +19,13 @@
                     <input type="hidden" id="at-match-id" class="id" name="id" value="{{ atMatch.id }}">
                 {% endif %}
                 <select class="form-control mr-sm-2" id="player1" name="player1">
-                    {% for player in players if player.isFromDreams or atMatch.player1.id == player.id %}
+                    {% for player in players|filter(player => player.isFromDreams or atMatch.player1.id == player.id) %}
                         <option value="{{ player.id }}" {{ atMatch.player1.id == player.id ? "selected" }}>{{ player.nickname }}</option>
                     {% endfor %}
                 </select>
                 <span class="mr-sm-2"></span>
                 <select class="form-control mr-sm-2" id="player2" name="player2">
-                    {% for player in players if player.isFromDreams or atMatch.player2.id == player.id %}
+                    {% for player in players|filter(player => player.isFromDreams or atMatch.player2.id == player.id) %}
                         <option value="{{ player.id }}" {{ atMatch.player2.id == player.id ? "selected" }}>{{ player.nickname }}</option>
                     {% endfor %}
                 </select>

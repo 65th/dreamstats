@@ -7,8 +7,8 @@ use Dreamstats\Model\TheMatch;
 use Dreamstats\Service\EventService;
 use Dreamstats\Service\MatchService;
 use Dreamstats\Service\PlayerService;
-use Slim\Http\Request;
-use Slim\Http\Response;
+use Psr\Http\Message\ResponseInterface as Response;
+use Psr\Http\Message\ServerRequestInterface as Request;
 
 class MatchController extends DefaultController
 {
@@ -88,7 +88,7 @@ class MatchController extends DefaultController
             $matchx->id = $this->matchService->insert($matchx);
         }
 
-        return $res->withJson(["match" => $matchx]);
+        return $this->jsonResponse($res, ["match" => $matchx]);
     }
 
 }

@@ -36,7 +36,7 @@ class LoginController extends DefaultController
             $_SESSION['loginMessage'] = "No such user or password is invalid";
         }
 
-        return $res->withRedirect('/login');
+        return $res->withHeader('Location', '/login')->withStatus(302);
     }
 
     public function logout(Request $req, Response $res)
@@ -45,7 +45,7 @@ class LoginController extends DefaultController
         session_start();
         $_SESSION['loginMessage'] = "Logged out";
 
-        return $res->withRedirect('/login');
+        return $res->withHeader('Location', '/login')->withStatus(302);
     }
 
 }

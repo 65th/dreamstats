@@ -9,9 +9,9 @@ use Dreamstats\Model\ATMatch;
 use Dreamstats\Service\ATMatchService;
 use Dreamstats\Service\EventService;
 use Dreamstats\Service\PlayerService;
+use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
-use Slim\Http\Response;
 
 class ATMatchController extends DefaultController
 {
@@ -117,7 +117,7 @@ class ATMatchController extends DefaultController
         }
         $this->atMatchService->update($atMatch);
 
-        return $response->withStatus(201)->withJson($atMatch);
+        return $this->jsonResponse($response, $atMatch, 201);
     }
 
     public function registerNewATMatch(ServerRequestInterface $request, Response $response)
@@ -146,7 +146,7 @@ class ATMatchController extends DefaultController
             );
         }
         $this->atMatchService->insert($atMatch);
-        return $response->withStatus(201)->withJson($atMatch);
+        return $this->jsonResponse($response, $atMatch, 201);
     }
 
     public function deleteAtMatch(ServerRequestInterface $request, ResponseInterface $response, $args)

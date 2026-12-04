@@ -7,8 +7,8 @@ use Dreamstats\Model\Player;
 use Dreamstats\Model\Statistics;
 use Dreamstats\Service\MatchService;
 use Dreamstats\Service\PlayerService;
-use Slim\Http\Request;
-use Slim\Http\Response;
+use Psr\Http\Message\ResponseInterface as Response;
+use Psr\Http\Message\ServerRequestInterface as Request;
 
 class PlayerController extends DefaultController
 {
@@ -85,7 +85,7 @@ class PlayerController extends DefaultController
 
         $this->options += ["player" => $player, "countries" => Countries::all()];
 
-        return $res->withRedirect("/player/$player->id/edit");
+        return $res->withHeader('Location', "/player/$player->id/edit")->withStatus(302);
     }
 
     public function compare(Request $req, Response $res)

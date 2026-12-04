@@ -10,92 +10,122 @@ use Dreamstats\Service\ATMatchService;
 use Dreamstats\Service\EventService;
 use Dreamstats\Service\MatchService;
 use Dreamstats\Service\PlayerService;
-use Slim\App;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
+use Slim\Factory\AppFactory;
 use Slim\Views\Twig;
-use Slim\Views\TwigExtension;
 
 if ($_SERVER['SERVER_NAME'] !== "localhost") {
     header('Strict-Transport-Security:max-age=31536000;');
 }
 require_once __DIR__ . '/../vendor/autoload.php';
 
-$config = [
-    'displayErrorDetails' => $_SERVER['SERVER_NAME'] === "localhost"
+$app = AppFactory::create();
+$dbDriver = strtolower(getenv('DB_DRIVER') ?: 'pgsql');
+$pdo = null;
+$services = [
+    'view' => Twig::create(__DIR__ . '/../view', ['cache' => false])
+];
+$serviceFactories = [
+    'pdo' => function () use ($dbDriver, &$pdo) {
+        if ($pdo instanceof PDO) {
+            return $pdo;
+        }
+
+        if ($dbDriver === 'sqlite') {
+            $dbPath = getenv('DB_SQLITE_PATH') ?: __DIR__ . '/../db/dreamstats.dev.db';
+            $connection = new PDO('sqlite:' . $dbPath);
+            $connection->exec('PRAGMA foreign_keys = ON');
+        } elseif ($dbDriver === 'pgsql') {
+            $connection = new PDO(sprintf("pgsql:host=%s;port=%d;dbname=%s;user=%s;password=%s",
+                getenv('DB_HOST'), getenv('DB_PORT'), getenv('DB_NAME'), getenv('DB_USER'), getenv('DB_PWD')));
+        } else {
+            throw new RuntimeException(sprintf('Unsupported DB_DRIVER "%s". Use "pgsql" or "sqlite".', $dbDriver));
+        }
+        $connection->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $connection->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+
+        return $pdo = $connection;
+    }
 ];
 
-$app = new App(['settings' => $config]);
-$container = $app->getContainer();
-$dbDriver = strtolower(getenv('DB_DRIVER') ?: 'pgsql');
-$container['pdo'] = function () use ($dbDriver) {
-    if ($dbDriver === 'sqlite') {
-        $dbPath = getenv('DB_SQLITE_PATH') ?: __DIR__ . '/../db/dreamstats.dev.db';
-        $pdo = new PDO('sqlite:' . $dbPath);
-        $pdo->exec('PRAGMA foreign_keys = ON');
-    } elseif ($dbDriver === 'pgsql') {
-        $pdo = new PDO(sprintf("pgsql:host=%s;port=%d;dbname=%s;user=%s;password=%s",
-            getenv('DB_HOST'), getenv('DB_PORT'), getenv('DB_NAME'), getenv('DB_USER'), getenv('DB_PWD')));
-    } else {
-        throw new RuntimeException(sprintf('Unsupported DB_DRIVER "%s". Use "pgsql" or "sqlite".', $dbDriver));
+$getService = function (string $name) use (&$services, &$serviceFactories) {
+    if (!array_key_exists($name, $services)) {
+        $services[$name] = $serviceFactories[$name]();
     }
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
 
-    return $pdo;
+    return $services[$name];
 };
 
-$container['view'] = function ($container) {
-    $view = new Twig(__DIR__ . '/../view', ['cache' => false]);
-    $basePath = rtrim(str_ireplace('index.php', '', $container['request']->getUri()->getBasePath()), '/');
-    $view->addExtension(new TwigExtension($container['router'], $basePath));
-
-    return $view;
+$serviceFactories['playerService'] = function () use ($getService) {
+    return new PlayerService($getService('pdo'));
+};
+$serviceFactories['eventService'] = function () use ($getService) {
+    return new EventService($getService('pdo'));
+};
+$serviceFactories['matchService'] = function () use ($getService) {
+    return new MatchService($getService('pdo'));
+};
+$serviceFactories['atMatchService'] = function () use ($getService) {
+    return new ATMatchService($getService('pdo'));
 };
 
-$container['playerService'] = function () use ($container) {
-    return new PlayerService($container['pdo']);
+$controllerServices = [
+    IndexController::class => ['view', 'playerService', 'matchService'],
+    ATMatchController::class => ['view', 'atMatchService', 'playerService', 'eventService'],
+    EventController::class => ['view', 'eventService', 'matchService', 'atMatchService'],
+    LoginController::class => ['view'],
+    MatchController::class => ['view', 'playerService', 'eventService', 'matchService'],
+    PlayerController::class => ['view', 'playerService', 'matchService']
+];
+$routeAction = function (string $controllerClass, string $method) use ($controllerServices, $getService) {
+    return function (ServerRequestInterface $request, ResponseInterface $response, array $args) use ($controllerClass, $method, $controllerServices, $getService) {
+        $dependencies = [];
+        foreach ($controllerServices[$controllerClass] as $serviceName) {
+            $dependencies[$serviceName] = $getService($serviceName);
+        }
+
+        $controller = new $controllerClass($dependencies);
+        return $controller->$method($request, $response, $args);
+    };
 };
-$container['eventService'] = function () use ($container) {
-    return new EventService($container['pdo']);
-};
-$container['matchService'] = function () use ($container) {
-    return new MatchService($container['pdo']);
-};
-$container['atMatchService'] = function () use ($container) {
-    return new ATMatchService($container['pdo']);
-};
 
-$app->get("/", IndexController::class . ":index");
+$app->get("/", $routeAction(IndexController::class, 'index'));
 
-$app->get('/at/new', ATMatchController::class . ':showAtMatchForm');
-$app->post('/at/register', ATMatchController::class . ':registerNewATMatch');
-$app->get('/at/{id}', ATMatchController::class . ":showAtMatchForm");
-$app->put('/at/{id}', ATMatchController::class . ":updateAtMatch");
-$app->get('/at', ATMatchController::class . ":showAllAt");
-$app->delete('/at/{id}', ATMatchController::class . ':deleteAtMatch');
+$app->get('/at/new', $routeAction(ATMatchController::class, 'showAtMatchForm'));
+$app->post('/at/register', $routeAction(ATMatchController::class, 'registerNewATMatch'));
+$app->get('/at/{id}', $routeAction(ATMatchController::class, 'showAtMatchForm'));
+$app->put('/at/{id}', $routeAction(ATMatchController::class, 'updateAtMatch'));
+$app->get('/at', $routeAction(ATMatchController::class, 'showAllAt'));
+$app->delete('/at/{id}', $routeAction(ATMatchController::class, 'deleteAtMatch'));
 
-$app->get("/player/new", PlayerController::class . ":showRegisterForm");
-$app->post("/player/new", PlayerController::class . ":register");
-$app->get("/player/{playerId}/vs/{enemyId}", PlayerController::class . ":compare");
-$app->get("/player/{id}/edit", PlayerController::class . ":showEditForm");
-$app->get("/player/{name}/and/{ally}", ATMatchController::class . ":showPairAtMatches");
-$app->get("/player/{id}/at", ATMatchController::class . ":showPlayerATMatches");
-$app->get("/player/{id}", PlayerController::class . ":show");
+$app->get("/player/new", $routeAction(PlayerController::class, 'showRegisterForm'));
+$app->post("/player/new", $routeAction(PlayerController::class, 'register'));
+$app->get("/player/{playerId}/vs/{enemyId}", $routeAction(PlayerController::class, 'compare'));
+$app->get("/player/{id}/edit", $routeAction(PlayerController::class, 'showEditForm'));
+$app->get("/player/{name}/and/{ally}", $routeAction(ATMatchController::class, 'showPairAtMatches'));
+$app->get("/player/{id}/at", $routeAction(ATMatchController::class, 'showPlayerATMatches'));
+$app->get("/player/{id}", $routeAction(PlayerController::class, 'show'));
 
-$app->get("/event/new", EventController::class . ":showRegisterPage");
-$app->post("/event/new", EventController::class . ":register");
-$app->get("/event/{id}", EventController::class . ":show");
-$app->delete("/event/{id}", EventController::class . ":deleteEvent");
-$app->get("/events", EventController::class . ":showAll");
+$app->get("/event/new", $routeAction(EventController::class, 'showRegisterPage'));
+$app->post("/event/new", $routeAction(EventController::class, 'register'));
+$app->get("/event/{id}", $routeAction(EventController::class, 'show'));
+$app->delete("/event/{id}", $routeAction(EventController::class, 'deleteEvent'));
+$app->get("/events", $routeAction(EventController::class, 'showAll'));
 
-$app->get("/match/new", MatchController::class . ":showRegisterForm");
-$app->post("/api/match", MatchController::class . ":registerApi");
-$app->get("/match/{id}/edit", MatchController::class . ":showEditForm");
+$app->get("/match/new", $routeAction(MatchController::class, 'showRegisterForm'));
+$app->post("/api/match", $routeAction(MatchController::class, 'registerApi'));
+$app->get("/match/{id}/edit", $routeAction(MatchController::class, 'showEditForm'));
 
-$app->get("/login", LoginController::class . ":showLoginPage");
-$app->post("/login", LoginController::class . ":login");
-$app->post("/logout", LoginController::class . ":logout");
+$app->get("/login", $routeAction(LoginController::class, 'showLoginPage'));
+$app->post("/login", $routeAction(LoginController::class, 'login'));
+$app->post("/logout", $routeAction(LoginController::class, 'logout'));
 
 session_start();
+$app->addBodyParsingMiddleware();
+$app->addRoutingMiddleware();
+$app->addErrorMiddleware($_SERVER['SERVER_NAME'] === "localhost", true, true);
+
 $app->run();
 
 function pre_print_r($x)

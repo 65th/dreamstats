@@ -17,7 +17,7 @@
                     <input type="hidden" name="id" value="{{ match.id }}">
                 {% endif %}
                 <select class="form-control mr-sm-2" name="player">
-                    {% for player in players if player.isFromDreams or match.player.id == player.id %}
+                    {% for player in players|filter(player => player.isFromDreams or match.player.id == player.id) %}
                         <option value="{{ player.id }}" {{ match.player.id == player.id ? "selected" }}>{{ player.nickname }}</option>
                     {% endfor %}
                 </select>
