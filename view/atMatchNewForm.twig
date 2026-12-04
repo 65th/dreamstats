@@ -84,8 +84,8 @@
     }
 
     addGame();
-    $('#add-game-btn').click(() => addGame());
-    $('#post-btn').click(async function (e) {
+    $('#add-game-btn').on('click', addGame);
+    $('#post-btn').on('click', async function (e) {
         e.preventDefault();
         const games = [];
         $('#games-wrapper .game').each(function () {

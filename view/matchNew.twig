@@ -39,26 +39,26 @@
     </div>
 </div>
 <script>
-    $("document").ready(function () {
-        $("#post-btn").click(function (e) {
+    $(function () {
+        $('#post-btn').on('click', function (e) {
             e.preventDefault();
-            var btn = this;
-            $(this).prop("disabled", true);
+            const btn = this;
+            $(this).prop('disabled', true);
             $.ajax({
-                method: "POST",
-                url: "/../api/match",
-                data: $("form").serialize(),
-                accepts: "application/json"
-            }).done(function(response) {
-                let match = response.match;
-                $("#alert-text").html(`Saved: ${match.player.nickname} ${match.score.wins} - ${match.score.loses} ${match.enemy.nickname} @ ${match.event.name}`);
-                $(".alert").show();
+                method: 'POST',
+                url: '/../api/match',
+                data: $('form').serialize(),
+                accepts: 'application/json'
+            }).done(function (response) {
+                const match = response.match;
+                $('#alert-text').text(`Saved: ${match.player.nickname} ${match.score.wins} - ${match.score.loses} ${match.enemy.nickname} @ ${match.event.name}`);
+                $('.alert').show();
             }).fail(function() {
-                alert("GG");
+                alert('GG');
             }).always(function() {
-               $(btn).prop("disabled", false);
+                $(btn).prop('disabled', false);
             });
-        })
+        });
     });
 </script>
 </body>

@@ -28,7 +28,7 @@
     </div>
 </div>
 <script>
-    $('#btn-delete-event').click(async function () {
+    $('#btn-delete-event').on('click', async function () {
         const yes = confirm("Confirm deleting?");
         if (yes) {
             try {

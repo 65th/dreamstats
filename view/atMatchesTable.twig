@@ -39,10 +39,10 @@
     {% endfor %}
 </table>
 <script>
-    $('.at-details-btn').click(function () {
-        $(this).parents('tr').next().toggle();
+    $('.at-details-btn').on('click', function () {
+        $(this).closest('tr').next().toggle();
     });
-    $('.btn-delete-match').click(async function() {
+    $('.btn-delete-match').on('click', async function() {
         const yes = confirm("Confirm deleting?");
         if (yes) {
             const id = $(this).data('match-id');
