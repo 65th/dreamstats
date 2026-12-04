@@ -2,9 +2,9 @@
 <table class="table table-sm w-auto table-bordered table-striped">
     {% for match in matches %}
         <tr>
-            <td class="{{ match.score.wins > match.score.loses ? "winner" }}">{{ pm.player(match.player) }}</td>
+            <td class="{{ match.score.wins > match.score.loses ? "fw-bold" }}">{{ pm.player(match.player) }}</td>
             <td>{{ match.score.wins }} - {{ match.score.loses }}</td>
-            <td class="{{ match.score.wins < match.score.loses ? "winner" }}">{{ pm.player(match.enemy) }}</td>
+            <td class="{{ match.score.wins < match.score.loses ? "fw-bold" }}">{{ pm.player(match.enemy) }}</td>
             {% if not excludeEvent %}
                 <td>{{ pm.eventLink(match.event) }}</td>
                 <td>{{ match.event.date }}</td>

@@ -4,11 +4,11 @@
         {% set score = atMatch.calcScore() %}
         {% set firstGame = atMatch.games[0] %}
         <tr>
-            <td class="{{ score.isZatasheno() ? 'winner' }}">{{ pm.playerWithRace(atMatch.player1, firstGame.p1Race, true) }}</td>
-            <td class="{{ score.isZatasheno() ? 'winner' }}">{{ pm.playerWithRace(atMatch.player2, firstGame.p2Race, true) }}</td>
+            <td class="{{ score.isZatasheno() ? 'fw-bold' }}">{{ pm.playerWithRace(atMatch.player1, firstGame.p1Race, true) }}</td>
+            <td class="{{ score.isZatasheno() ? 'fw-bold' }}">{{ pm.playerWithRace(atMatch.player2, firstGame.p2Race, true) }}</td>
             <td>{{ score.wins }}:{{ score.loses }}</td>
-            <td class="{{ not score.isZatasheno() ? 'winner' }}">{{ pm.playerWithRace(atMatch.opponent1, firstGame.op1Race, true) }}</td>
-            <td class="{{ not score.isZatasheno() ? 'winner' }}">{{ pm.playerWithRace(atMatch.opponent2, firstGame.op2Race, true) }}</td>
+            <td class="{{ not score.isZatasheno() ? 'fw-bold' }}">{{ pm.playerWithRace(atMatch.opponent1, firstGame.op1Race, true) }}</td>
+            <td class="{{ not score.isZatasheno() ? 'fw-bold' }}">{{ pm.playerWithRace(atMatch.opponent2, firstGame.op2Race, true) }}</td>
             {% if not excludeEvent %}
                 <td>{{ pm.eventLink(atMatch.event) }}</td>
             {% endif %}
@@ -22,14 +22,14 @@
         </tr>
         <tr style="display: none;">
             <td colspan="7">
-                <table class="table table-sm w-auto at-details-table">
+                <table class="table table-sm w-auto m-2 table-borderless bg-white">
                     {% for game in atMatch.games %}
                         <tr>
-                            <td class="{{ game.win ? 'winner' }}">{{ pm.playerWithRace(atMatch.player1, game.p1Race) }}</td>
-                            <td class="{{ game.win ? 'winner' }}">{{ pm.playerWithRace(atMatch.player2, game.p2Race) }}</td>
+                            <td class="{{ game.win ? 'fw-bold' }}">{{ pm.playerWithRace(atMatch.player1, game.p1Race) }}</td>
+                            <td class="{{ game.win ? 'fw-bold' }}">{{ pm.playerWithRace(atMatch.player2, game.p2Race) }}</td>
                             <td>{{ game.win ? '>' : '<' }}</td>
-                            <td class="{{ not game.win ? 'winner' }}">{{ pm.playerWithRace(atMatch.opponent1, game.op1Race) }}</td>
-                            <td class="{{ not game.win ? 'winner' }}">{{ pm.playerWithRace(atMatch.opponent2, game.op2Race) }}</td>
+                            <td class="{{ not game.win ? 'fw-bold' }}">{{ pm.playerWithRace(atMatch.opponent1, game.op1Race) }}</td>
+                            <td class="{{ not game.win ? 'fw-bold' }}">{{ pm.playerWithRace(atMatch.opponent2, game.op2Race) }}</td>
                             <td>@ {{ game.map }}</td>
                         </tr>
                     {% endfor %}

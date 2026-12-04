@@ -7,7 +7,7 @@
 <body>
 {% include 'navbar.twig' %}
 
-<div class="container">
+<div class="container mt-4">
     <h1>
         {{ event.name }}
         {% if currentUser.admin %}
@@ -16,12 +16,12 @@
     </h1>
     <h5>{{ event.date }}</h5>
     {% set excludeEvent = true %}
-    <div class="row my-row">
+    <div class="row mb-2">
         <div class="col-sm-12">
             {% include 'matchesTable.twig' %}
         </div>
     </div>
-    <div class="row my-row">
+    <div class="row mb-2">
         <div class="col-md-12">
             {% include 'atMatchesTable.twig' %}
         </div>
