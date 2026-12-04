@@ -3,6 +3,7 @@
 namespace Dreamstats\Service;
 
 use Dreamstats\Model\Player;
+use PDO;
 
 class PlayerService extends PdoService
 {
@@ -14,10 +15,15 @@ class PlayerService extends PdoService
     {
         $sql = "SELECT * FROM player";
         if ($onlyFromDreams) {
-            $sql .= " WHERE is_from_dreams = TRUE";
+            $sql .= " WHERE is_from_dreams = :isFromDreams";
         }
         $sql .= " ORDER BY nickname";
-        $result = $this->pdo->query($sql);
+        $statement = $this->pdo->prepare($sql);
+        if ($onlyFromDreams) {
+            $statement->bindValue(':isFromDreams', true, PDO::PARAM_BOOL);
+        }
+        $statement->execute();
+        $result = $statement->fetchAll();
         $players = [];
         foreach ($result as $row) {
             $player = $this->extractPlayer($row, "");
@@ -48,11 +54,14 @@ class PlayerService extends PdoService
 
     public function insert(Player $player)
     {
-        $sql = "INSERT INTO player (nickname, race, country, is_from_dreams)
-                VALUES (:nickname, :race, :country, :isFromDreams)";
-        $this->pdo->prepare($sql)->execute($this->resolvePlayerOptions($player));
-
-        $player->id = $this->pdo->lastInsertId("player_id_seq");
+        $options = $this->resolvePlayerOptions($player);
+        unset($options['id']);
+        $player->id = $this->insertWithGeneratedId('player', [
+            'nickname' => $options[':nickname'],
+            'race' => $options[':race'],
+            'country' => $options[':country'],
+            'is_from_dreams' => $options[':isFromDreams'],
+        ], 'player_id_seq');
     }
 
     public function update(Player $player)
@@ -68,7 +77,7 @@ class PlayerService extends PdoService
             ":nickname" => $player->nickname,
             ":race" => $player->race,
             ":country" => $player->country,
-            ":isFromDreams" => $player->isFromDreams ? "TRUE" : "FALSE"
+            ":isFromDreams" => $player->isFromDreams
         ];
         if ($player->id) {
             $options['id'] = $player->id;

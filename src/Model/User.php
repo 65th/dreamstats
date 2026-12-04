@@ -7,7 +7,7 @@ class User
     public static $users = [
         'Awake' => [
             'username' => 'Awake',
-            'password' => '$2y$12$DgNH9l1VBn/7gVXTGEtCXeTKoo3piylEdcBgqoJeMBMwlJiiZVCP2',
+            'password' => 'woMuOQOGEkIds',
             'admin' => true
         ]
     ];

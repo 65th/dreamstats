@@ -14,8 +14,7 @@ class EventService extends PdoService
 
     public function insert(Event $event)
     {
-        $statement = $this->pdo->prepare("INSERT INTO event (name, date) VALUES (:name, :date)");
-        $statement->execute([':name' => $event->name, ':date' => $event->date]);
+        $this->insertWithGeneratedId('event', ['name' => $event->name, 'date' => $event->date]);
     }
 
     public function findAll()

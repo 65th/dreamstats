@@ -8,6 +8,7 @@
     "ext-pdo": "*",
     "ext-json": "*",
     "ext-pdo_pgsql": "*",
+    "ext-pdo_sqlite": "*",
     "ext-session": "*"
   },
   "autoload": {
@@ -24,6 +25,8 @@
     "phpunit/phpunit": "^13"
   },
   "scripts": {
-    "test": "phpunit --bootstrap vendor/autoload.php tests"
+    "test": "phpunit --bootstrap vendor/autoload.php tests",
+    "dev": "DB_DRIVER=sqlite DB_SQLITE_PATH=db/dreamstats.dev.db php -S localhost:8000 -t web web/router.php",
+    "dev-win": "set \"DB_DRIVER=sqlite\" && set \"DB_SQLITE_PATH=db/dreamstats.dev.db\" && php -S localhost:8000 -t web web/router.php"
   }
 }

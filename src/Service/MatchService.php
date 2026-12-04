@@ -16,17 +16,13 @@ class MatchService extends PdoService
 
     public function insert(TheMatch $xxx)
     {
-        $statement = $this->pdo->prepare("INSERT INTO solo_match (player_id, enemy_id, event_id, player_wins, enemy_wins)
-                                          VALUES (:playerId, :enemyId, :eventId, :playerWins, :enemyWins)");
-        $statement->execute([
-            ":playerId" => $xxx->player->id,
-            ":enemyId" => $xxx->enemy->id,
-            ":eventId" => $xxx->event->id,
-            ":playerWins" => $xxx->score->wins,
-            ":enemyWins" => $xxx->score->loses
-        ]);
-
-        return $this->pdo->lastInsertId("solo_match_id_seq");
+        return $this->insertWithGeneratedId('solo_match', [
+            'player_id' => $xxx->player->id,
+            'enemy_id' => $xxx->enemy->id,
+            'event_id' => $xxx->event->id,
+            'player_wins' => $xxx->score->wins,
+            'enemy_wins' => $xxx->score->loses,
+        ], 'solo_match_id_seq');
     }
 
     public function update(TheMatch $matchx)

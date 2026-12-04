@@ -19,17 +19,24 @@ if ($_SERVER['SERVER_NAME'] !== "localhost") {
 }
 require_once __DIR__ . '/../vendor/autoload.php';
 
-$dbSettings = parse_url(getenv('DATABASE_URL'));
-
 $config = [
     'displayErrorDetails' => $_SERVER['SERVER_NAME'] === "localhost"
 ];
 
 $app = new App(['settings' => $config]);
 $container = $app->getContainer();
-$container['pdo'] = function () {
-    $pdo = new PDO(sprintf("pgsql:host=%s;port=%d;dbname=%s;user=%s;password=%s",
-        getenv('DB_HOST'), getenv('DB_PORT'), getenv('DB_NAME'), getenv('DB_USER'), getenv('DB_PWD')));
+$dbDriver = strtolower(getenv('DB_DRIVER') ?: 'pgsql');
+$container['pdo'] = function () use ($dbDriver) {
+    if ($dbDriver === 'sqlite') {
+        $dbPath = getenv('DB_SQLITE_PATH') ?: __DIR__ . '/../db/dreamstats.dev.db';
+        $pdo = new PDO('sqlite:' . $dbPath);
+        $pdo->exec('PRAGMA foreign_keys = ON');
+    } elseif ($dbDriver === 'pgsql') {
+        $pdo = new PDO(sprintf("pgsql:host=%s;port=%d;dbname=%s;user=%s;password=%s",
+            getenv('DB_HOST'), getenv('DB_PORT'), getenv('DB_NAME'), getenv('DB_USER'), getenv('DB_PWD')));
+    } else {
+        throw new RuntimeException(sprintf('Unsupported DB_DRIVER "%s". Use "pgsql" or "sqlite".', $dbDriver));
+    }
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
 

@@ -61,26 +61,23 @@ FROM at_match a
 
     public function insert(ATMatch $atMatch)
     {
-        $query = "INSERT INTO at_match (event_id, player1_id, player2_id, opponent1_id, opponent2_id)
-                  VALUES (:eventId, :player1Id, :player2Id, :opponent1Id, :opponent2Id)";
-        $params = $this->params($atMatch);
-        $this->pdo->prepare($query)->execute($params);
-        $atMatch->id = (int)$this->pdo->lastInsertId();
-        $query = "INSERT INTO at_game (player1_race, player2_race, opponent1_race, opponent2_race, map, win, at_match_id)
-                      VALUES (:player1Race, :player2Race, :opponent1Race, :opponent2Race, :map, :win, :atMatchId)";
-        $statement = $this->pdo->prepare($query);
+        $atMatch->id = (int)$this->insertWithGeneratedId('at_match', [
+            'event_id' => $atMatch->event->id,
+            'player1_id' => $atMatch->player1->id,
+            'player2_id' => $atMatch->player2->id,
+            'opponent1_id' => $atMatch->opponent1->id,
+            'opponent2_id' => $atMatch->opponent2->id,
+        ]);
         foreach ($atMatch->games as $game) {
-            $params = [
-                'player1Race' => $game->p1Race,
-                'player2Race' => $game->p2Race,
-                'opponent1Race' => $game->op1Race,
-                'opponent2Race' => $game->op2Race,
+            $game->id = $this->insertWithGeneratedId('at_game', [
+                'player1_race' => $game->p1Race,
+                'player2_race' => $game->p2Race,
+                'opponent1_race' => $game->op1Race,
+                'opponent2_race' => $game->op2Race,
                 'map' => $game->map,
-                'win' => $game->win ? 'TRUE' : 'FALSE',
-                'atMatchId' => $atMatch->id,
-            ];
-            $statement->execute($params);
-            $game->id = $this->pdo->lastInsertId();
+                'win' => $game->win,
+                'at_match_id' => $atMatch->id,
+            ]);
         }
     }
 
