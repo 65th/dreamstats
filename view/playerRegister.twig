@@ -10,25 +10,25 @@
 <div class="container">
     <div class="row">
         <div class="col-md-12">
-            <form class="form-inline" method="POST" action="/player/new">
+            <form class="d-flex flex-wrap align-items-center gap-2" method="POST" action="/player/new">
                 {% if player %}
                     <input type="hidden" name="id" value="{{ player.id }}">
                 {% endif %}
-                <label class="sr-only" for="inlineFormInput">Name</label>
-                <select class="form-control mr-sm-2" name="country">
+                <label class="visually-hidden" for="inlineFormInput">Name</label>
+                <select class="form-select w-auto" name="country">
                     {% for key, country in countries %}
                         <option value="{{ key }}" {{ key == player.country ? "selected" }}>{{ country }}</option>
                     {% endfor %}
                 </select>
-                <select class="form-control mr-sm-2" name="race">
+                <select class="form-select w-auto" name="race">
                     <option value="h" {{ player.race == "h" ? "selected" }}>Human</option>
                     <option value="o" {{ player.race == "o" ? "selected" }}>Orc</option>
                     <option value="u" {{ player.race == "u" ? "selected" }}>Undead</option>
                     <option value="n" {{ player.race == "n" ? "selected" }}>Night Elf</option>
                 </select>
-                <input type="text" class="form-control mr-sm-2" name="nickname" placeholder="Nickname"
+                  <input type="text" class="form-control w-auto" name="nickname" placeholder="Nickname"
                        value="{{ player.nickname }}">
-                <div class="form-check form-check-inline mr-sm-2">
+                  <div class="form-check m-0">
                     <label class="form-check-label">
                         <input class="form-check-input" type="checkbox" name="isFromDreams"
                                value="1" {{ player.isFromDreams ? "checked" }}> Is from DreamS
