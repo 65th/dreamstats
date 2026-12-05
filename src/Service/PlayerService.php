@@ -8,10 +8,10 @@ use PDO;
 class PlayerService extends PdoService
 {
     /**
-     * @param $onlyFromDreams
+     * @param bool $onlyFromDreams
      * @return Player[]
      */
-    public function findAll($onlyFromDreams = false)
+    public function findAll(bool $onlyFromDreams = false): array
     {
         $sql = "SELECT * FROM player";
         if ($onlyFromDreams) {
@@ -33,7 +33,7 @@ class PlayerService extends PdoService
         return $players;
     }
 
-    public function findById($id)
+    public function findById(int $id): ?Player
     {
         $sql = "SELECT * FROM player WHERE id = :id";
         $statement = $this->pdo->prepare($sql);
@@ -43,7 +43,7 @@ class PlayerService extends PdoService
         return $this->buildPlayer($result);
     }
 
-    public function findByName($name) {
+    public function findByName(string $name): ?Player {
         $sql = 'SELECT * FROM player WHERE nickname = :nickname';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([':nickname' => $name]);
@@ -52,26 +52,28 @@ class PlayerService extends PdoService
         return $this->buildPlayer($result);
     }
 
-    public function insert(Player $player)
+    public function insert(Player $player): void
     {
         $options = $this->resolvePlayerOptions($player);
         unset($options['id']);
-        $player->id = $this->insertWithGeneratedId('player', [
+        $id = $this->insertWithGeneratedId('player', [
             'nickname' => $options[':nickname'],
             'race' => $options[':race'],
             'country' => $options[':country'],
             'is_from_dreams' => $options[':isFromDreams'],
         ], 'player_id_seq');
+        $player->id = $id === false ? null : (int) $id;
     }
 
-    public function update(Player $player)
+    public function update(Player $player): void
     {
         $sql = "UPDATE player SET nickname = :nickname, race = :race, country = :country, is_from_dreams = :isFromDreams
                 WHERE id = :id";
         $this->pdo->prepare($sql)->execute($this->resolvePlayerOptions($player));
     }
 
-    private function resolvePlayerOptions(Player $player)
+    /** @return array<string, int|string|bool|null> */
+    private function resolvePlayerOptions(Player $player): array
     {
         $options = [
             ":nickname" => $player->nickname,
@@ -87,10 +89,10 @@ class PlayerService extends PdoService
     }
 
     /**
-     * @param array $result
+     * @param array<int, array<string, mixed>> $result
      * @return Player|null
      */
-    public function buildPlayer(array $result)
+    public function buildPlayer(array $result): ?Player
     {
         $player = null;
         if ($result) {

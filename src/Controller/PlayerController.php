@@ -31,7 +31,7 @@ class PlayerController extends DefaultController
         $this->matchService = $matchService;
     }
 
-    public function show(Request $request, Response $response)
+    public function show(Request $request, Response $response): Response
     {
         $id = $request->getAttribute('id');
         $player = $this->playerService->findById($id);
@@ -45,7 +45,7 @@ class PlayerController extends DefaultController
         return $this->render($response, 'player.twig');
     }
 
-    public function showRegisterForm(Response $response)
+    public function showRegisterForm(Response $response): Response
     {
         $forbidden = $this->forbidIfNotAdmin($response);
         if ($forbidden) return $forbidden;
@@ -54,7 +54,7 @@ class PlayerController extends DefaultController
         return $this->render($response, 'playerRegister.twig');
     }
 
-    public function showEditForm(Request $request, Response $response)
+    public function showEditForm(Request $request, Response $response): Response
     {
         $forbidden = $this->forbidIfNotAdmin($response);
         if ($forbidden) return $forbidden;
@@ -66,7 +66,7 @@ class PlayerController extends DefaultController
         return $this->render($response, 'playerRegister.twig');
     }
 
-    public function register(Request $request, Response $response)
+    public function register(Request $request, Response $response): Response
     {
         $forbidden = $this->forbidIfNotAdmin($response);
         if ($forbidden) return $forbidden;
@@ -90,7 +90,7 @@ class PlayerController extends DefaultController
         return $response->withHeader('Location', "/player/$player->id/edit")->withStatus(302);
     }
 
-    public function compare(Request $request, Response $response)
+    public function compare(Request $request, Response $response): Response
     {
         $player = $this->playerService->findById($request->getAttribute("playerId"));
         $enemy = $this->playerService->findById($request->getAttribute("enemyId"));

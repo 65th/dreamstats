@@ -9,23 +9,25 @@ use Dreamstats\Model\TheMatch;
 
 class MatchService extends PdoService
 {
-    public function deleteByEventId($eventId) {
+    public function deleteByEventId(int $eventId): void {
         $statement = $this->pdo->prepare('DELETE FROM solo_match WHERE event_id = :eventId');
         $statement->execute([':eventId' => $eventId]);
     }
 
-    public function insert(TheMatch $xxx)
+    public function insert(TheMatch $xxx): ?int
     {
-        return $this->insertWithGeneratedId('solo_match', [
+        $id = $this->insertWithGeneratedId('solo_match', [
             'player_id' => $xxx->player->id,
             'enemy_id' => $xxx->enemy->id,
             'event_id' => $xxx->event->id,
             'player_wins' => $xxx->score->wins,
             'enemy_wins' => $xxx->score->loses,
         ], 'solo_match_id_seq');
+
+        return $id === false ? null : (int) $id;
     }
 
-    public function update(TheMatch $matchx)
+    public function update(TheMatch $matchx): void
     {
         $statement = $this->pdo->prepare("UPDATE solo_match SET player_id = :playerId, enemy_id = :enemyId,
                                           event_id = :eventId, player_wins = :playerWins, enemy_wins = :enemyWins
@@ -41,12 +43,13 @@ class MatchService extends PdoService
     }
 
     /**
-     * @param $id
-     * @return TheMatch
+     * @param int $id
+     * @return TheMatch|null
      */
-    public function findById($id)
+    public function findById(int $id): ?TheMatch
     {
-        return $this->findWhere(new Player(), "m.ID = :id", [":id" => $id])[0];
+        $matches = $this->findWhere(new Player(), "m.ID = :id", [":id" => $id]);
+        return $matches[0] ?? null;
     }
 
     /**
@@ -80,12 +83,12 @@ class MatchService extends PdoService
 
     /**
      * @param Player $mainPlayer
-     * @param $where
-     * @param $bindings
+     * @param string $where
+     * @param array<string, mixed> $bindings
      * @param string $order
      * @return TheMatch[]
      */
-    private function findWhere(Player $mainPlayer, $where, $bindings, $order = 'DESC')
+    private function findWhere(Player $mainPlayer, string $where, array $bindings, string $order = 'DESC'): array
     {
         $matchesSql = "SELECT m.*, p.id AS player_id, p.nickname AS player_nickname, p.race AS player_race, p.country as player_country,
                            o.id AS enemy_id, o.nickname AS enemy_nickname, o.race AS enemy_race, o.country as enemy_country,

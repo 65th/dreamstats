@@ -59,7 +59,7 @@ FROM at_match a
                     ON a.id = g.at_match_id
          ';
 
-    public function insert(ATMatch $atMatch)
+    public function insert(ATMatch $atMatch): void
     {
         $atMatch->id = (int) $this->insertWithGeneratedId('at_match', [
             'event_id' => $atMatch->event->id,
@@ -81,7 +81,7 @@ FROM at_match a
         }
     }
 
-    public function update(ATMatch $atMatch)
+    public function update(ATMatch $atMatch): void
     {
         $query = "UPDATE at_match SET event_id = :eventId, player1_id = :player1Id, player2_id = :player2Id, 
                     opponent1_id = :opponent1Id, opponent2_id = :opponent2Id WHERE id = :id";
@@ -90,7 +90,7 @@ FROM at_match a
 
     /**
      * @param ATMatch $atMatch
-     * @return array
+     * @return array<string, int>
      */
     private function params(ATMatch $atMatch): array
     {
@@ -107,14 +107,14 @@ FROM at_match a
         return $params;
     }
 
-    public function delete(int $id)
+    public function delete(int $id): void
     {
         $params = ['id' => $id];
         $this->pdo->prepare('DELETE FROM at_game WHERE at_match_id = :id')->execute($params);
         $this->pdo->prepare('DELETE FROM at_match WHERE id = :id')->execute($params);
     }
 
-    public function deleteByEventId($eventId)
+    public function deleteByEventId(int $eventId): void
     {
         $params = [':eventId' => $eventId];
         $this->pdo->prepare('DELETE FROM at_game WHERE at_match_id IN (SELECT ID FROM at_match WHERE event_id = :eventId)')->execute($params);
@@ -140,11 +140,11 @@ FROM at_match a
     }
 
     /**
-     * @param $playerId
-     * @param $allyId
+     * @param int $playerId
+     * @param int $allyId
      * @return ATMatch[]
      */
-    public function findByPair($playerId, $allyId)
+    public function findByPair(int $playerId, int $allyId): array
     {
         $query = self::SELECT_QUERY . 'WHERE (p1.id = :pid AND p2.id = :aid) '
             . 'OR (p2.id = :pid AND p1.id = :aid) '
@@ -176,11 +176,11 @@ FROM at_match a
     }
 
     /**
-     * @param $query
-     * @param $params
+     * @param string $query
+     * @param array<string, mixed> $params
      * @return ATMatch[]
      */
-    private function find($query, $params)
+    private function find(string $query, array $params): array
     {
         $statement = $this->pdo->prepare($query);
         $statement->execute($params);
@@ -224,10 +224,11 @@ FROM at_match a
         return $atMatches;
     }
 
-    private function buildPlayer($row, $prefix)
+    /** @param array<string, mixed> $row */
+    private function buildPlayer(array $row, string $prefix): Player
     {
         $player = new Player();
-        $player->id = $row[$prefix . '_id'];
+        $player->id = (int) $row[$prefix . '_id'];
         $player->nickname = $row[$prefix . '_nickname'];
         $player->race = $row[$prefix . '_main_race'];
         $player->country = $row[$prefix . '_country'];

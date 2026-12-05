@@ -17,6 +17,12 @@ abstract class PdoService
         $this->pdo = $pdo;
     }
 
+    /**
+     * @param string $table
+     * @param array<string, mixed> $values
+     * @param ?string $sequence
+     * @return string|false
+     */
     protected function insertWithGeneratedId(string $table, array $values, ?string $sequence = null): string|false
     {
         $columns = array_keys($values);
@@ -44,10 +50,15 @@ abstract class PdoService
         return $sequence === null ? $this->pdo->lastInsertId() : $this->pdo->lastInsertId($sequence);
     }
 
-    protected function extractPlayer($row, $prefix = "")
+    /**
+     * @param array<string, mixed> $row
+     * @param string $prefix
+     * @return Player
+     */
+    protected function extractPlayer(array $row, string $prefix = ""): Player
     {
         $player = new Player();
-        $player->id = $row[$prefix . 'id'];
+        $player->id = (int) $row[$prefix . 'id'];
         $player->nickname = $row[$prefix . 'nickname'];
         $player->country = $row[$prefix . 'country'];
         $player->race = $row[$prefix . 'race'];

@@ -29,7 +29,7 @@ class ATMatchController extends DefaultController
         $this->eventService = $eventService;
     }
 
-    public function showPlayerATMatches(ResponseInterface $response, int $id)
+    public function showPlayerATMatches(ResponseInterface $response, int $id): ResponseInterface
     {
         if (!$id) {
             return $response->withStatus(401);
@@ -50,7 +50,7 @@ class ATMatchController extends DefaultController
         return $this->render($response, 'playerAtMatches.twig');
     }
 
-    public function showPairAtMatches(ResponseInterface $response, string $name, string $ally) {
+    public function showPairAtMatches(ResponseInterface $response, string $name, string $ally): ResponseInterface {
         $player = $this->playerService->findByName($name);
         $allyPlayer = $this->playerService->findByName($ally);
         if (!$player || !$allyPlayer) {
@@ -65,13 +65,13 @@ class ATMatchController extends DefaultController
         return $this->render($response, 'atPairMatches.twig');
     }
 
-    public function showAllAt(ResponseInterface $response)
+    public function showAllAt(ResponseInterface $response): ResponseInterface
     {
         $this->options += ['atMatches' => $this->atMatchService->findAll()];
         return $this->render($response, 'atMainPage.twig');
     }
 
-    public function showAtMatchForm(ResponseInterface $response, ?int $id = null)
+    public function showAtMatchForm(ResponseInterface $response, ?int $id = null): ResponseInterface
     {
         $forbidden = $this->forbidIfNotAdmin($response);
         if ($forbidden) return $forbidden;
@@ -91,7 +91,7 @@ class ATMatchController extends DefaultController
         return $this->render($response, 'atMatchNewForm.twig');
     }
 
-    public function updateAtMatch(ServerRequestInterface $request, Response $response) {
+    public function updateAtMatch(ServerRequestInterface $request, Response $response): Response {
         $forbidden = $this->forbidIfNotAdmin($response);
         if ($forbidden) return $forbidden;
 
@@ -120,7 +120,7 @@ class ATMatchController extends DefaultController
         return $this->jsonResponse($response, $atMatch, 201);
     }
 
-    public function registerNewATMatch(ServerRequestInterface $request, Response $response)
+    public function registerNewATMatch(ServerRequestInterface $request, Response $response): Response
     {
         $forbidden = $this->forbidIfNotAdmin($response);
         if ($forbidden) return $forbidden;
@@ -149,7 +149,7 @@ class ATMatchController extends DefaultController
         return $this->jsonResponse($response, $atMatch, 201);
     }
 
-    public function deleteAtMatch(ResponseInterface $response, int $id)
+    public function deleteAtMatch(ResponseInterface $response, int $id): ResponseInterface
     {
         $forbidden = $this->forbidIfNotAdmin($response);
         if ($forbidden) return $forbidden;

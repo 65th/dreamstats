@@ -3,10 +3,7 @@
 namespace Dreamstats\Model;
 class TheMatch
 {
-    /**
-     * @var int
-     */
-    public $id;
+    public ?int $id = null;
     /**
      * @var Player
      */

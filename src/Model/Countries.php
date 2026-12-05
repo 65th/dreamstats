@@ -4,7 +4,10 @@ namespace Dreamstats\Model;
 
 class Countries
 {
-    public static function all()
+    /**
+     * @return array<string, string>
+     */
+    public static function all(): array
     {
         return [
             "ru" => "Russia",

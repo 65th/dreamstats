@@ -18,6 +18,9 @@ class Statistics
         $this->matches = $matches;
     }
 
+    /**
+     * @return array{byRace: array<string, array{total: Score, maps: Score}>, maps: Score, total: Score}
+     */
     public function get()
     {
         $statistics = [

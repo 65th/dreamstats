@@ -12,7 +12,8 @@ abstract class DefaultController
      * @var Twig
      */
     protected Twig $view;
-    protected $options;
+    /** @var array<string, mixed> */
+    protected array $options;
     protected UserService $userService;
 
     public function __construct(Twig $view, UserService $userService)
@@ -24,18 +25,18 @@ abstract class DefaultController
         ];
     }
 
-    protected function render(Response $response, $template)
+    protected function render(Response $response, string $template): Response
     {
         return $this->view->render($response, $template, $this->options);
     }
 
-    protected function jsonResponse(Response $response, $data, int $status = 200)
+    protected function jsonResponse(Response $response, mixed $data, int $status = 200): Response
     {
         $response->getBody()->write(json_encode($data, JSON_THROW_ON_ERROR));
         return $response->withHeader('Content-Type', 'application/json')->withStatus($status);
     }
 
-    protected function forbidIfNotAdmin(Response $response)
+    protected function forbidIfNotAdmin(Response $response): ?Response
     {
         if (!$this->userService->getCurrentUser()->admin) {
             $response->getBody()->write("Forbidden");

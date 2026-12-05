@@ -3,9 +3,9 @@
 namespace Dreamstats\Model;
 class Event
 {
-    public $id;
-    public $name;
-    public $date;
+    public int $id;
+    public string $name;
+    public string $date;
 
     public function __toString()
     {

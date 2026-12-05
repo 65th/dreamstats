@@ -29,7 +29,7 @@ class EventController extends DefaultController
         $this->atMatchService = $atMatchService;
     }
 
-    public function show(Request $request, Response $response)
+    public function show(Request $request, Response $response): Response
     {
         $id = (int)$request->getAttribute('id');
         $event = $this->eventService->findById($id);
@@ -45,13 +45,13 @@ class EventController extends DefaultController
         return $this->render($response, 'event.twig');
     }
 
-    public function showAll(Response $response)
+    public function showAll(Response $response): Response
     {
         $this->options['events'] = $this->eventService->findAll();
         return $this->render($response, 'events.twig');
     }
 
-    public function deleteEvent(Request $request, Response $response)
+    public function deleteEvent(Request $request, Response $response): Response
     {
         $forbidden = $this->forbidIfNotAdmin($response);
         if ($forbidden) return $forbidden;
@@ -63,7 +63,7 @@ class EventController extends DefaultController
         return $response->withStatus(202);
     }
 
-    public function showRegisterPage(Response $response)
+    public function showRegisterPage(Response $response): Response
     {
         $forbidden = $this->forbidIfNotAdmin($response);
         if ($forbidden) return $forbidden;
@@ -71,7 +71,7 @@ class EventController extends DefaultController
         return $this->render($response, 'eventRegister.twig');
     }
 
-    public function register(Request $request, Response $response)
+    public function register(Request $request, Response $response): Response
     {
         $forbidden = $this->forbidIfNotAdmin($response);
         if ($forbidden) return $forbidden;

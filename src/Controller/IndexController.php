@@ -12,7 +12,7 @@ use Slim\Views\Twig;
 class IndexController extends DefaultController
 {
 
-    public static function hey() {
+    public static function hey(): never {
         die('hello');
     }
 
@@ -33,7 +33,7 @@ class IndexController extends DefaultController
     }
 
 
-    public function index(Response $response)
+    public function index(Response $response): Response
     {
         $players = $this->playerService->findAll(true);
         foreach ($players as $player) {

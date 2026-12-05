@@ -7,8 +7,7 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 
 class LoginController extends DefaultController
 {
-
-    public function showLoginPage(Response $response)
+    public function showLoginPage(Response $response): Response
     {
         $message = null;
         if (isset($_SESSION['loginMessage'])) {
@@ -21,7 +20,7 @@ class LoginController extends DefaultController
         return $this->render($response, 'login.twig');
     }
 
-    public function login(Request $request, Response $response)
+    public function login(Request $request, Response $response): Response
     {
         $data = $request->getParsedBody();
         $username = $data['username'];
@@ -39,7 +38,7 @@ class LoginController extends DefaultController
         return $response->withHeader('Location', '/login')->withStatus(302);
     }
 
-    public function logout(Response $response)
+    public function logout(Response $response): Response
     {
         session_destroy();
         session_start();

@@ -3,11 +3,13 @@
 namespace Dreamstats\Model;
 class Player
 {
-    public $id;
-    public $nickname;
-    public $race;
-    public $country;
-    public $isFromDreams;
-    public $achievements = array();
-    public $statistics = array();
+    public ?int $id = null;
+    public string $nickname;
+    public string $race;
+    public string $country;
+    public bool $isFromDreams;
+    /**
+     * @var mixed[]
+     */
+    public array $statistics = [];
 }

@@ -42,7 +42,7 @@ class ATMatch
         $this->opponent2 = $opponent2;
     }
 
-    public function calcScore()
+    public function calcScore(): Score
     {
         $p = 0;
         $o = 0;
@@ -52,7 +52,7 @@ class ATMatch
         return new Score($p, $o);
     }
 
-    public function setMainPlayer(int $mainPlayerId) {
+    public function setMainPlayer(int $mainPlayerId): void {
         if ($mainPlayerId === $this->player1->id) {
             return;
         }

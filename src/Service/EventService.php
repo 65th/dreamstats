@@ -6,18 +6,19 @@ use Dreamstats\Model\Event;
 
 class EventService extends PdoService
 {
-    public function delete(int $id)
+    public function delete(int $id): void
     {
         $statement = $this->pdo->prepare("DELETE FROM event WHERE id = :id");
         $statement->execute([':id' => $id]);
     }
 
-    public function insert(Event $event)
+    public function insert(Event $event): void
     {
         $this->insertWithGeneratedId('event', ['name' => $event->name, 'date' => $event->date]);
     }
 
-    public function findAll()
+    /** @return Event[] */
+    public function findAll(): array
     {
         $query = "SELECT * FROM event ORDER BY id DESC";
         $result = $this->pdo->query($query);
@@ -33,7 +34,7 @@ class EventService extends PdoService
         return $events;
     }
 
-    public function findById($id)
+    public function findById(int $id): ?Event
     {
         $sql = "SELECT * FROM event WHERE id = :id";
         $statement = $this->pdo->prepare($sql);

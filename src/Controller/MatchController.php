@@ -35,7 +35,7 @@ class MatchController extends DefaultController
         $this->matchService = $matchService;
     }
 
-    public function showRegisterForm(Response $response)
+    public function showRegisterForm(Response $response): Response
     {
         $forbidden = $this->forbidIfNotAdmin($response);
         if ($forbidden) return $forbidden;
@@ -51,7 +51,7 @@ class MatchController extends DefaultController
         return $this->render($response, 'matchNew.twig');
     }
 
-    public function showEditForm(Request $request, Response $response)
+    public function showEditForm(Request $request, Response $response): Response
     {
         $forbidden = $this->forbidIfNotAdmin($response);
         if ($forbidden) return $forbidden;
@@ -71,7 +71,7 @@ class MatchController extends DefaultController
         return $this->render($response, 'matchNew.twig');
     }
 
-    public function registerApi(Request $request, Response $response)
+    public function registerApi(Request $request, Response $response): Response
     {
         $forbidden = $this->forbidIfNotAdmin($response);
         if ($forbidden) return $forbidden;
