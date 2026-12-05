@@ -11,8 +11,9 @@
 #### Tests
 - Tests to test/ folder, replicate src/ structure.
 - Use `#[Test]` attribute instead of `test*` prefix for test methods.
-- Name test methods: ${testedMethodName}_${condition}. Omit ${condition} if: test uses DataProvider which fully covers it; method's name is self-explanatory and a test covers its positive scenario.
+- Name test methods: `${testedMethodName}_${condition}` where `_${condition}` is optional. Omit `_${condition}` if: test uses DataProvider which fully covers it; method's name is self-explanatory and a test covers its positive scenario.
 - For testing simple (pure) methods, prefer using #[DataProvider('...')] attribute instead of creating multiple test methods. Put conditions as keys for provider's datasets.
+- When comparing simple objects (data structures), prefer constructing a single expected object for comparison instead of calling multiple `assert` methods for every property.
 - Skip tests for class constructors if the only thing constructor does is assigning provided properties.
 
 #### Verification

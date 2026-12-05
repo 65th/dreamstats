@@ -9,6 +9,7 @@ use Dreamstats\Model\ATMatch;
 use Dreamstats\Service\ATMatchService;
 use Dreamstats\Service\EventService;
 use Dreamstats\Service\PlayerService;
+use Dreamstats\Service\UserService;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -20,9 +21,9 @@ class ATMatchController extends DefaultController
     private PlayerService $playerService;
     private EventService $eventService;
 
-    public function __construct(Twig $view, ATMatchService $atMatchService, PlayerService $playerService, EventService $eventService)
+    public function __construct(Twig $view, UserService $userService, ATMatchService $atMatchService, PlayerService $playerService, EventService $eventService)
     {
-        parent::__construct($view);
+        parent::__construct($view, $userService);
         $this->atMatchService = $atMatchService;
         $this->playerService = $playerService;
         $this->eventService = $eventService;
@@ -150,6 +151,9 @@ class ATMatchController extends DefaultController
 
     public function deleteAtMatch(ResponseInterface $response, string $id)
     {
+        $forbidden = $this->forbidIfNotAdmin($response);
+        if ($forbidden) return $forbidden;
+
         if (!$id) {
             return $response->withStatus(401);
         }

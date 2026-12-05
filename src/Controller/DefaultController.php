@@ -2,7 +2,7 @@
 
 namespace Dreamstats\Controller;
 
-use Dreamstats\Model\User;
+use Dreamstats\Service\UserService;
 use Psr\Http\Message\ResponseInterface as Response;
 use Slim\Views\Twig;
 
@@ -13,12 +13,14 @@ abstract class DefaultController
      */
     protected Twig $view;
     protected $options;
+    protected UserService $userService;
 
-    public function __construct(Twig $view)
+    public function __construct(Twig $view, UserService $userService)
     {
         $this->view = $view;
+        $this->userService = $userService;
         $this->options = [
-            'currentUser' => User::getCurrentUser()
+            'currentUser' => $this->userService->getCurrentUser()
         ];
     }
 
@@ -35,7 +37,7 @@ abstract class DefaultController
 
     protected function forbidIfNotAdmin(Response $response)
     {
-        if (!User::getCurrentUser()->admin) {
+        if (!$this->userService->getCurrentUser()->admin) {
             $response->getBody()->write("Forbidden");
             return $response->withStatus(403);
         }

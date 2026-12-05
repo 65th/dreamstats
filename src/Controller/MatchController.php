@@ -7,6 +7,7 @@ use Dreamstats\Model\TheMatch;
 use Dreamstats\Service\EventService;
 use Dreamstats\Service\MatchService;
 use Dreamstats\Service\PlayerService;
+use Dreamstats\Service\UserService;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Views\Twig;
@@ -26,9 +27,9 @@ class MatchController extends DefaultController
      */
     private $matchService;
 
-    public function __construct(Twig $view, PlayerService $playerService, EventService $eventService, MatchService $matchService)
+    public function __construct(Twig $view, UserService $userService, PlayerService $playerService, EventService $eventService, MatchService $matchService)
     {
-        parent::__construct($view);
+        parent::__construct($view, $userService);
         $this->playerService = $playerService;
         $this->eventService = $eventService;
         $this->matchService = $matchService;

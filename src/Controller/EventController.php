@@ -6,6 +6,7 @@ use Dreamstats\Model\Event;
 use Dreamstats\Service\ATMatchService;
 use Dreamstats\Service\EventService;
 use Dreamstats\Service\MatchService;
+use Dreamstats\Service\UserService;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Views\Twig;
@@ -20,9 +21,9 @@ class EventController extends DefaultController
     private MatchService $matchService;
     private ATMatchService $atMatchService;
 
-    public function __construct(Twig $view, EventService $eventService, MatchService $matchService, ATMatchService $atMatchService)
+    public function __construct(Twig $view, UserService $userService, EventService $eventService, MatchService $matchService, ATMatchService $atMatchService)
     {
-        parent::__construct($view);
+        parent::__construct($view, $userService);
         $this->eventService = $eventService;
         $this->matchService = $matchService;
         $this->atMatchService = $atMatchService;

@@ -2,7 +2,6 @@
 
 namespace Dreamstats\Controller;
 
-use Dreamstats\Model\User;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 
@@ -28,9 +27,10 @@ class LoginController extends DefaultController
         $username = $data['username'];
         $password = $data['password'];
 
-        if (!empty(User::$users[$username]) && password_verify($password, User::$users[$username]['password'])) {
+        if ($this->userService->verifyCredentials($username, $password)) {
+            session_regenerate_id(true);
+            unset($_SESSION['password']);
             $_SESSION['username'] = $username;
-            $_SESSION['password'] = $password;
             $_SESSION['loginMessage'] = "Logged in";
         } else {
             $_SESSION['loginMessage'] = "No such user or password is invalid";
