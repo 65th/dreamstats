@@ -61,7 +61,7 @@ FROM at_match a
 
     public function insert(ATMatch $atMatch)
     {
-        $atMatch->id = (int)$this->insertWithGeneratedId('at_match', [
+        $atMatch->id = (int) $this->insertWithGeneratedId('at_match', [
             'event_id' => $atMatch->event->id,
             'player1_id' => $atMatch->player1->id,
             'player2_id' => $atMatch->player2->id,
@@ -69,7 +69,7 @@ FROM at_match a
             'opponent2_id' => $atMatch->opponent2->id,
         ]);
         foreach ($atMatch->games as $game) {
-            $game->id = $this->insertWithGeneratedId('at_game', [
+            $game->id = (int) $this->insertWithGeneratedId('at_game', [
                 'player1_race' => $game->p1Race,
                 'player2_race' => $game->p2Race,
                 'opponent1_race' => $game->op1Race,
@@ -217,7 +217,7 @@ FROM at_match a
                 $row['opponent1_race'],
                 $row['opponent2_race'],
                 $row['map'],
-                (bool)$row['win'],
+                (bool) $row['win'],
             );
         }
 
@@ -231,7 +231,7 @@ FROM at_match a
         $player->nickname = $row[$prefix . '_nickname'];
         $player->race = $row[$prefix . '_main_race'];
         $player->country = $row[$prefix . '_country'];
-        $player->isFromDreams = (bool)$row[$prefix . '_is_from_dreams'];
+        $player->isFromDreams = (bool) $row[$prefix . '_is_from_dreams'];
         return $player;
     }
 

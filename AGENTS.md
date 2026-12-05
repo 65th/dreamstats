@@ -17,6 +17,9 @@
 - Skip tests for class constructors if the only thing constructor does is assigning provided properties.
 
 #### Verification
+- Use `composer phpstan` command for static code analysis.
+    - When developing, execute only needed test class(es), e.g. `composer phpstan tests/Model/ScoreTest.php`
+    - When finished, run `composer phpstan` as the last verification step to check all classes.
 - Use `composer test` command for running tests:
     - When developing, execute only needed test class(es), e.g. `composer test tests/Model/ScoreTest.php`
     - When finished, run `composer test` as the last verification step to check all tests.

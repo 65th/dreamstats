@@ -15,7 +15,7 @@ class ScoreTest extends TestCase
     {
         $this->assertSame($expected, (new Score($wins, $loses))->isZatasheno());
     }
-
+    
     public static function isZatashenoCases(): array
     {
         return [

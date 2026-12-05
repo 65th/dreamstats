@@ -79,7 +79,7 @@ $app->addErrorMiddleware($_SERVER['SERVER_NAME'] === "localhost", true, true);
 
 $app->run();
 
-function pre_print_r($x)
+function pre_print_r(mixed $x): void
 {
     echo "<pre>";
     print_r($x);

@@ -29,7 +29,7 @@ class ATMatchController extends DefaultController
         $this->eventService = $eventService;
     }
 
-    public function showPlayerATMatches(ResponseInterface $response, string $id)
+    public function showPlayerATMatches(ResponseInterface $response, int $id)
     {
         if (!$id) {
             return $response->withStatus(401);
@@ -71,7 +71,7 @@ class ATMatchController extends DefaultController
         return $this->render($response, 'atMainPage.twig');
     }
 
-    public function showAtMatchForm(ResponseInterface $response, ?string $id = null)
+    public function showAtMatchForm(ResponseInterface $response, ?int $id = null)
     {
         $forbidden = $this->forbidIfNotAdmin($response);
         if ($forbidden) return $forbidden;
@@ -141,7 +141,7 @@ class ATMatchController extends DefaultController
                 $game['player2Race'],
                 $game['opponent1Race'],
                 $game['opponent2Race'],
-                trim($game['map']) ?? '?',
+                trim($game['map']) ?: '?',
                 $game['win'] === 'true'
             );
         }
@@ -149,7 +149,7 @@ class ATMatchController extends DefaultController
         return $this->jsonResponse($response, $atMatch, 201);
     }
 
-    public function deleteAtMatch(ResponseInterface $response, string $id)
+    public function deleteAtMatch(ResponseInterface $response, int $id)
     {
         $forbidden = $this->forbidIfNotAdmin($response);
         if ($forbidden) return $forbidden;
