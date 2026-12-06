@@ -1,7 +1,7 @@
 <?php
 
 namespace Dreamstats\Model;
-class TheMatch
+class SoloMatch
 {
     public ?int $id = null;
     /**
@@ -9,7 +9,7 @@ class TheMatch
      */
     public $player;
     /**
-     * @var Player
+     * @var Player  
      */
     public $enemy;
     /**

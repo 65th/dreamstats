@@ -5,13 +5,13 @@ class Statistics
 {
 
     /**
-     * @var TheMatch[]
+     * @var SoloMatch[]
      */
     private $matches;
 
     /**
      * Statistics constructor.
-     * @param TheMatch[] $matches
+     * @param SoloMatch[] $matches
      */
     public function __construct($matches)
     {

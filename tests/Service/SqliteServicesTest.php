@@ -7,10 +7,10 @@ use Dreamstats\Model\ATMatch;
 use Dreamstats\Model\Event;
 use Dreamstats\Model\Player;
 use Dreamstats\Model\Score;
-use Dreamstats\Model\TheMatch;
+use Dreamstats\Model\SoloMatch;
 use Dreamstats\Service\ATMatchService;
 use Dreamstats\Service\EventService;
-use Dreamstats\Service\MatchService;
+use Dreamstats\Service\SoloMatchService;
 use Dreamstats\Service\PlayerService;
 use PDO;
 use PHPUnit\Framework\TestCase;
@@ -84,13 +84,13 @@ class SqliteServicesTest extends TestCase
     {
         $players = $this->createPlayers(2);
         $event = $this->createEvent();
-        $match = new TheMatch();
+        $match = new SoloMatch();
         $match->player = $players[0];
         $match->enemy = $players[1];
         $match->event = $event;
         $match->score = new Score(2, 1);
 
-        $service = new MatchService($this->pdo);
+        $service = new SoloMatchService($this->pdo);
         $matchId = $service->insert($match);
 
         $this->assertSame(1, (int)$matchId);

@@ -5,27 +5,27 @@ namespace Dreamstats\Service;
 use Dreamstats\Model\Event;
 use Dreamstats\Model\Player;
 use Dreamstats\Model\Score;
-use Dreamstats\Model\TheMatch;
+use Dreamstats\Model\SoloMatch;
 
-class MatchService extends PdoService
+class SoloMatchService extends PdoService
 {
     public function deleteByEventId(int $eventId): void {
         $statement = $this->pdo->prepare('DELETE FROM solo_match WHERE event_id = :eventId');
         $statement->execute([':eventId' => $eventId]);
     }
 
-    public function insert(TheMatch $xxx): int
+    public function insert(SoloMatch $m): int
     {
        return $this->insertWithGeneratedId('solo_match', [
-            'player_id' => $xxx->player->id,
-            'enemy_id' => $xxx->enemy->id,
-            'event_id' => $xxx->event->id,
-            'player_wins' => $xxx->score->wins,
-            'enemy_wins' => $xxx->score->loses,
+            'player_id' => $m->player->id,
+            'enemy_id' => $m->enemy->id,
+            'event_id' => $m->event->id,
+            'player_wins' => $m->score->wins,
+            'enemy_wins' => $m->score->loses,
         ], 'solo_match_id_seq');
     }
 
-    public function update(TheMatch $matchx): void
+    public function update(SoloMatch $matchx): void
     {
         $statement = $this->pdo->prepare("UPDATE solo_match SET player_id = :playerId, enemy_id = :enemyId,
                                           event_id = :eventId, player_wins = :playerWins, enemy_wins = :enemyWins
@@ -42,9 +42,9 @@ class MatchService extends PdoService
 
     /**
      * @param int $id
-     * @return TheMatch|null
+     * @return SoloMatch|null
      */
-    public function findById(int $id): ?TheMatch
+    public function findById(int $id): ?SoloMatch
     {
         $matches = $this->findWhere(new Player(), "m.ID = :id", [":id" => $id]);
         return $matches[0] ?? null;
@@ -52,7 +52,7 @@ class MatchService extends PdoService
 
     /**
      * @param Player $player
-     * @return TheMatch[]
+     * @return SoloMatch[]
      */
     public function findByPlayer(Player $player)
     {
@@ -61,7 +61,7 @@ class MatchService extends PdoService
 
     /**
      * @param int $eventId
-     * @return TheMatch[]
+     * @return SoloMatch[]
      */
     public function findByEventId(int $eventId) {
         return $this->findWhere(new Player(), 'event_id = :eventId', [':eventId' => $eventId], 'ASC');
@@ -70,7 +70,7 @@ class MatchService extends PdoService
     /**
      * @param Player $player
      * @param Player $enemy
-     * @return TheMatch[]
+     * @return SoloMatch[]
      */
     public function findByPlayers(Player $player, Player $enemy)
     {
@@ -84,7 +84,7 @@ class MatchService extends PdoService
      * @param string $where
      * @param array<string, mixed> $bindings
      * @param string $order
-     * @return TheMatch[]
+     * @return SoloMatch[]
      */
     private function findWhere(Player $mainPlayer, string $where, array $bindings, string $order = 'DESC'): array
     {
@@ -104,7 +104,7 @@ class MatchService extends PdoService
         $matches = [];
         $result = $statement->fetchAll();
         foreach ($result as $row) {
-            $matchx = new TheMatch();
+            $matchx = new SoloMatch();
             $matchx->id = $row['id'];
             if (!$mainPlayer->id || $row['player_id'] == $mainPlayer->id) {
                 $matchx->player = $this->extractPlayer($row, "player_");

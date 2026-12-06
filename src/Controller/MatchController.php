@@ -3,9 +3,9 @@
 namespace Dreamstats\Controller;
 
 use Dreamstats\Model\Score;
-use Dreamstats\Model\TheMatch;
+use Dreamstats\Model\SoloMatch;
 use Dreamstats\Service\EventService;
-use Dreamstats\Service\MatchService;
+use Dreamstats\Service\SoloMatchService;
 use Dreamstats\Service\PlayerService;
 use Dreamstats\Service\UserService;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -23,11 +23,11 @@ class MatchController extends DefaultController
      */
     private $eventService;
     /**
-     * @var MatchService
+     * @var SoloMatchService
      */
     private $matchService;
 
-    public function __construct(Twig $view, UserService $userService, PlayerService $playerService, EventService $eventService, MatchService $matchService)
+    public function __construct(Twig $view, UserService $userService, PlayerService $playerService, EventService $eventService, SoloMatchService $matchService)
     {
         parent::__construct($view, $userService);
         $this->playerService = $playerService;
@@ -77,7 +77,7 @@ class MatchController extends DefaultController
         if ($forbidden) return $forbidden;
 
         $data = $request->getParsedBody();
-        $matchx = new TheMatch();
+        $matchx = new SoloMatch();
         $matchx->id = !empty($data['id']) ? $data['id'] : null;
         $matchx->player = $this->playerService->findById($data['player']);
         $matchx->enemy = $this->playerService->findById($data['enemy']);

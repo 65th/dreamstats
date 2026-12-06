@@ -3,7 +3,7 @@
 namespace Dreamstats\Controller;
 
 use Dreamstats\Model\Statistics;
-use Dreamstats\Service\MatchService;
+use Dreamstats\Service\SoloMatchService;
 use Dreamstats\Service\PlayerService;
 use Dreamstats\Service\UserService;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -16,11 +16,11 @@ class IndexController extends DefaultController
      */
     private $playerService;
     /**
-     * @var MatchService
+     * @var SoloMatchService
      */
     private $matchService;
 
-    public function __construct(Twig $view, UserService $userService, PlayerService $playerService, MatchService $matchService)
+    public function __construct(Twig $view, UserService $userService, PlayerService $playerService, SoloMatchService $matchService)
     {
         parent::__construct($view, $userService);
         $this->playerService = $playerService;
