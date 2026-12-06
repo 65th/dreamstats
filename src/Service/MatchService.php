@@ -14,17 +14,15 @@ class MatchService extends PdoService
         $statement->execute([':eventId' => $eventId]);
     }
 
-    public function insert(TheMatch $xxx): ?int
+    public function insert(TheMatch $xxx): int
     {
-        $id = $this->insertWithGeneratedId('solo_match', [
+       return $this->insertWithGeneratedId('solo_match', [
             'player_id' => $xxx->player->id,
             'enemy_id' => $xxx->enemy->id,
             'event_id' => $xxx->event->id,
             'player_wins' => $xxx->score->wins,
             'enemy_wins' => $xxx->score->loses,
         ], 'solo_match_id_seq');
-
-        return $id === false ? null : (int) $id;
     }
 
     public function update(TheMatch $matchx): void

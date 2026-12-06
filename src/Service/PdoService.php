@@ -2,6 +2,7 @@
 
 namespace Dreamstats\Service;
 
+use Dreamstats\Exception\InsertedIdIsNotIntegerException;
 use Dreamstats\Model\Player;
 use PDO;
 
@@ -21,9 +22,9 @@ abstract class PdoService
      * @param string $table
      * @param array<string, mixed> $values
      * @param ?string $sequence
-     * @return string|false
+     * @return int
      */
-    protected function insertWithGeneratedId(string $table, array $values, ?string $sequence = null): string|false
+    protected function insertWithGeneratedId(string $table, array $values, ?string $sequence = null): int
     {
         $columns = array_keys($values);
         $columnList = implode(', ', $columns);
@@ -41,13 +42,23 @@ abstract class PdoService
             $statement = $this->pdo->prepare(sprintf('SELECT id FROM %s WHERE rowid = :rowid', $table));
             $statement->execute(['rowid' => $this->pdo->lastInsertId()]);
 
-            return $statement->fetchColumn();
+            return $this->toInt($statement->fetchColumn());
         }
 
         $sql = sprintf('INSERT INTO %s (%s) VALUES (%s)', $table, $columnList, $placeholders);
         $this->pdo->prepare($sql)->execute($values);
 
-        return $sequence === null ? $this->pdo->lastInsertId() : $this->pdo->lastInsertId($sequence);
+        $id = $sequence === null ? $this->pdo->lastInsertId() : $this->pdo->lastInsertId($sequence);
+        return $this->toInt($id);
+    }
+
+    private function toInt(mixed $generatedId): int
+    {
+        if (!ctype_digit(strval($generatedId))) {
+            throw new InsertedIdIsNotIntegerException($generatedId);
+        }
+
+        return (int) $generatedId;
     }
 
     /**

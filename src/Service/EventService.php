@@ -3,6 +3,7 @@
 namespace Dreamstats\Service;
 
 use Dreamstats\Model\Event;
+use PDO;
 
 class EventService extends PdoService
 {
@@ -21,17 +22,9 @@ class EventService extends PdoService
     public function findAll(): array
     {
         $query = "SELECT * FROM event ORDER BY id DESC";
-        $result = $this->pdo->query($query);
-        $events = [];
-        foreach ($result as $row) {
-            $event = new Event();
-            $event->id = $row['id'];
-            $event->name = $row['name'];
-            $event->date = $row['date'];
-            $events[] = $event;
-        }
-
-        return $events;
+        $statement = $this->pdo->prepare($query);
+        $statement->execute();
+        return $statement->fetchAll(PDO::FETCH_CLASS, Event::class);
     }
 
     public function findById(int $id): ?Event
@@ -39,18 +32,7 @@ class EventService extends PdoService
         $sql = "SELECT * FROM event WHERE id = :id";
         $statement = $this->pdo->prepare($sql);
         $statement->execute([':id' => $id]);
-        $result = $statement->fetchAll();
-
-        $event = null;
-        if ($result) {
-            $event = new Event();
-            foreach ($result as $row) {
-                $event->id = $row['id'];
-                $event->name = $row['name'];
-                $event->date = $row['date'];
-            }
-        }
-
-        return $event;
+        $result = $statement->fetchAll(PDO::FETCH_CLASS, Event::class);
+        return $result[0] ?? null;
     }
 }

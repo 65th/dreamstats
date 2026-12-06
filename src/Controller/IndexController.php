@@ -11,11 +11,6 @@ use Slim\Views\Twig;
 
 class IndexController extends DefaultController
 {
-
-    public static function hey(): never {
-        die('hello');
-    }
-
     /**
      * @var PlayerService
      */

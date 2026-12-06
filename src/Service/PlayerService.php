@@ -62,7 +62,7 @@ class PlayerService extends PdoService
             'country' => $options[':country'],
             'is_from_dreams' => $options[':isFromDreams'],
         ], 'player_id_seq');
-        $player->id = $id === false ? null : (int) $id;
+        $player->id = $id;
     }
 
     public function update(Player $player): void
