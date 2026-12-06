@@ -61,7 +61,7 @@ class PlayerService extends PdoService
             'race' => $options[':race'],
             'country' => $options[':country'],
             'is_from_dreams' => $options[':isFromDreams'],
-        ], 'player_id_seq');
+        ]);
         $player->id = $id;
     }
 

@@ -26,19 +26,19 @@ class SqliteServicesTest extends TestCase
         $this->pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
         $this->pdo->exec('PRAGMA foreign_keys = ON');
         $this->pdo->exec('CREATE TABLE player (
-            id SERIAL PRIMARY KEY NOT NULL,
+            id INTEGER PRIMARY KEY NOT NULL,
             nickname VARCHAR(20) NOT NULL UNIQUE,
             race VARCHAR NOT NULL,
             country VARCHAR(2) NOT NULL,
             is_from_dreams INTEGER NOT NULL DEFAULT 0
         )');
         $this->pdo->exec('CREATE TABLE event (
-            id SERIAL PRIMARY KEY NOT NULL,
+            id INTEGER PRIMARY KEY NOT NULL,
             name VARCHAR(100) NOT NULL UNIQUE,
             date DATE NOT NULL
         )');
         $this->pdo->exec('CREATE TABLE solo_match (
-            id SERIAL PRIMARY KEY NOT NULL,
+            id INTEGER PRIMARY KEY NOT NULL,
             player_id INTEGER NOT NULL REFERENCES player (id),
             enemy_id INTEGER NOT NULL REFERENCES player (id),
             player_wins INTEGER NOT NULL,
@@ -46,7 +46,7 @@ class SqliteServicesTest extends TestCase
             event_id INTEGER NOT NULL REFERENCES event (id)
         )');
         $this->pdo->exec('CREATE TABLE at_match (
-            id SERIAL PRIMARY KEY NOT NULL,
+            id INTEGER PRIMARY KEY NOT NULL,
             event_id INTEGER NOT NULL REFERENCES event (id),
             player1_id INTEGER NOT NULL REFERENCES player (id),
             player2_id INTEGER NOT NULL REFERENCES player (id),
@@ -54,7 +54,7 @@ class SqliteServicesTest extends TestCase
             opponent2_id INTEGER NOT NULL REFERENCES player (id)
         )');
         $this->pdo->exec('CREATE TABLE at_game (
-            id SERIAL PRIMARY KEY NOT NULL,
+            id INTEGER PRIMARY KEY NOT NULL,
             player1_race VARCHAR NOT NULL,
             player2_race VARCHAR NOT NULL,
             opponent1_race VARCHAR NOT NULL,

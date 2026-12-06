@@ -1,6 +1,7 @@
+-- When aiming for postgresql - replace id INTEGER with SERIAL
 CREATE TABLE
   player (
-    id SERIAL PRIMARY KEY NOT NULL,
+    id INTEGER PRIMARY KEY NOT NULL,
     nickname VARCHAR(20) NOT NULL,
     race VARCHAR NOT NULL,
     country VARCHAR(2) NOT NULL,
@@ -11,7 +12,7 @@ CREATE UNIQUE INDEX player_nickname_uindex ON player (nickname);
 
 CREATE TABLE
   event (
-    id SERIAL PRIMARY KEY NOT NULL,
+    id INTEGER PRIMARY KEY NOT NULL,
     name VARCHAR(100) NOT NULL,
     date DATE NOT NULL
   );
@@ -20,7 +21,7 @@ CREATE UNIQUE INDEX event_name_uindex ON event (name);
 
 CREATE TABLE
   solo_match (
-    id SERIAL PRIMARY KEY NOT NULL,
+    id INTEGER PRIMARY KEY NOT NULL,
     player_id INT NOT NULL,
     enemy_id INT NOT NULL,
     player_wins INT NOT NULL,
@@ -35,7 +36,7 @@ CREATE UNIQUE INDEX solo_match_id_uindex ON solo_match (id);
 
 CREATE TABLE
   at_match (
-    id serial NOT NULL,
+    id INTEGER NOT NULL,
     event_id integer NOT NULL,
     player1_id integer NOT NULL,
     player2_id integer NOT NULL,
@@ -51,7 +52,7 @@ CREATE TABLE
 
 CREATE TABLE
   at_game (
-    id serial NOT NULL,
+    id INTEGER NOT NULL,
     player1_race character varying NOT NULL,
     player2_race character varying NOT NULL,
     opponent1_race character varying NOT NULL,

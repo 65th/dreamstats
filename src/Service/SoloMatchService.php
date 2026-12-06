@@ -22,7 +22,7 @@ class SoloMatchService extends PdoService
             'event_id' => $m->event->id,
             'player_wins' => $m->score->wins,
             'enemy_wins' => $m->score->loses,
-        ], 'solo_match_id_seq');
+        ]);
     }
 
     public function update(SoloMatch $matchx): void
