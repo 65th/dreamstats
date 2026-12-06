@@ -19,25 +19,25 @@ class Statistics
     }
 
     /**
-     * @return array{byRace: array<string, array{total: Score, maps: Score}>, maps: Score, total: Score}
+    * @return array{byRace: array<string, array{total: Score, maps: Score}>, maps: Score, total: Score}
      */
     public function get()
     {
         $statistics = [
             "byRace" => [
-                "h" => [
+                Race::HUMAN->value => [
                     "total" => new Score(0, 0),
                     "maps" => new Score(0, 0)
                 ],
-                "o" => [
+                Race::ORC->value => [
                     "total" => new Score(0, 0),
                     "maps" => new Score(0, 0)
                 ],
-                "u" => [
+                Race::UNDEAD->value => [
                     "total" => new Score(0, 0),
                     "maps" => new Score(0, 0)
                 ],
-                "n" => [
+                Race::NIGHT_ELF->value => [
                     "total" => new Score(0, 0),
                     "maps" => new Score(0, 0)
                 ]
@@ -50,13 +50,14 @@ class Statistics
             $score = $matchx->score;
             $statistics['maps']->wins += $score->wins;
             $statistics['maps']->loses += $score->loses;
-            $statistics['byRace'][$matchx->enemy->race]['maps']->wins += $score->wins;
-            $statistics['byRace'][$matchx->enemy->race]['maps']->loses += $score->loses;
+            $race = $matchx->enemy->race->value;
+            $statistics['byRace'][$race]['maps']->wins += $score->wins;
+            $statistics['byRace'][$race]['maps']->loses += $score->loses;
             if ($score->wins > $score->loses) {
-                $statistics['byRace'][$matchx->enemy->race]['total']->wins++;
+                $statistics['byRace'][$race]['total']->wins++;
                 $statistics['total']->wins++;
             } elseif ($score->wins < $score->loses) {
-                $statistics['byRace'][$matchx->enemy->race]['total']->loses++;
+                $statistics['byRace'][$race]['total']->loses++;
                 $statistics['total']->loses++;
             }
         }

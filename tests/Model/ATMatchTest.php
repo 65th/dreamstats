@@ -6,6 +6,7 @@ use Dreamstats\Model\ATGame;
 use Dreamstats\Model\ATMatch;
 use Dreamstats\Model\Event;
 use Dreamstats\Model\Player;
+use Dreamstats\Model\Race;
 use Dreamstats\Model\Score;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -36,8 +37,8 @@ class ATMatchTest extends TestCase
 
         $this->assertSame(2, $match->player1->id);
         $this->assertSame(1, $match->player2->id);
-        $this->assertSame('P', $game->p1Race);
-        $this->assertSame('T', $game->p2Race);
+        $this->assertSame(Race::ORC, $game->p1Race);
+        $this->assertSame(Race::HUMAN, $game->p2Race);
     }
 
     #[Test]
@@ -54,10 +55,10 @@ class ATMatchTest extends TestCase
         $this->assertSame(1, $match->opponent1->id);
         $this->assertSame(2, $match->opponent2->id);
         $this->assertFalse($game->win);
-        $this->assertSame('Z', $game->p1Race);
-        $this->assertSame('T', $game->p2Race);
-        $this->assertSame('T', $game->op1Race);
-        $this->assertSame('P', $game->op2Race);
+        $this->assertSame(Race::UNDEAD, $game->p1Race);
+        $this->assertSame(Race::HUMAN, $game->p2Race);
+        $this->assertSame(Race::HUMAN, $game->op1Race);
+        $this->assertSame(Race::ORC, $game->op2Race);
     }
 
     #[Test]
@@ -74,8 +75,8 @@ class ATMatchTest extends TestCase
         $this->assertSame(1, $match->opponent1->id);
         $this->assertSame(2, $match->opponent2->id);
         $this->assertFalse($game->win);
-        $this->assertSame('T', $game->p1Race);
-        $this->assertSame('Z', $game->p2Race);
+        $this->assertSame(Race::HUMAN, $game->p1Race);
+        $this->assertSame(Race::UNDEAD, $game->p2Race);
     }
 
     #[Test]
@@ -90,8 +91,8 @@ class ATMatchTest extends TestCase
         $this->assertSame(1, $match->player1->id);
         $this->assertSame(2, $match->player2->id);
         $this->assertTrue($game->win);
-        $this->assertSame('T', $game->p1Race);
-        $this->assertSame('P', $game->p2Race);
+        $this->assertSame(Race::HUMAN, $game->p1Race);
+        $this->assertSame(Race::ORC, $game->p2Race);
     }
 
     private function createMatch(): ATMatch
@@ -116,7 +117,7 @@ class ATMatchTest extends TestCase
         $player = new Player();
         $player->id = $id;
         $player->nickname = $nickname;
-        $player->race = 'T';
+        $player->race = Race::HUMAN;
         $player->country = 'US';
         $player->isFromDreams = false;
 
@@ -125,6 +126,6 @@ class ATMatchTest extends TestCase
 
     private function createGame(bool $win): ATGame
     {
-        return new ATGame(30, 'T', 'P', 'Z', 'T', 'Test Map', $win);
+        return new ATGame(30, Race::HUMAN, Race::ORC, Race::UNDEAD, Race::HUMAN, 'Test Map', $win);
     }
 }

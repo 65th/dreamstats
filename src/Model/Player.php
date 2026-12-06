@@ -5,7 +5,7 @@ class Player
 {
     public ?int $id = null;
     public string $nickname;
-    public string $race;
+    public Race $race;
     public string $country;
     public bool $isFromDreams;
     /**

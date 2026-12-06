@@ -6,6 +6,7 @@ use Dreamstats\Model\ATGame;
 use Dreamstats\Model\ATMatch;
 use Dreamstats\Model\Event;
 use Dreamstats\Model\Player;
+use Dreamstats\Model\Race;
 use Dreamstats\Model\Score;
 use Dreamstats\Model\SoloMatch;
 use Dreamstats\Service\ATMatchService;
@@ -67,13 +68,15 @@ class SqliteServicesTest extends TestCase
 
     public function testPlayerBooleanBindingsAndGeneratedIdWorkWithSqlite(): void
     {
-        $this->pdo->exec("INSERT INTO player (id, nickname, race, country, is_from_dreams) VALUES (40, 'ExistingPlayer', 'P', 'US', 0)");
+        $this->pdo->exec("INSERT INTO player (id, nickname, race, country, is_from_dreams) VALUES (40, 'ExistingPlayer', 'h', 'US', 0)");
         $service = new PlayerService($this->pdo);
         $dreamPlayer = $this->createPlayer($service, 'DreamPlayer', true);
         $this->createPlayer($service, 'OtherPlayer', false);
 
         $this->assertSame(41, (int)$dreamPlayer->id);
-        $this->assertTrue($service->findById($dreamPlayer->id)->isFromDreams);
+        $loadedPlayer = $service->findById($dreamPlayer->id);
+        $this->assertTrue($loadedPlayer->isFromDreams);
+        $this->assertSame(Race::HUMAN, $loadedPlayer->race);
         $this->assertSame(['DreamPlayer'], array_map(
             fn(Player $player) => $player->nickname,
             $service->findAll(true)
@@ -102,7 +105,7 @@ class SqliteServicesTest extends TestCase
     {
         $players = $this->createPlayers(4);
         $match = new ATMatch(0, $this->createEvent(), $players[0], $players[1], $players[2], $players[3]);
-        $match->games[] = new ATGame(0, 'T', 'P', 'Z', 'T', 'Test Map', true);
+        $match->games[] = new ATGame(0, Race::HUMAN, Race::ORC, Race::UNDEAD, Race::HUMAN, 'Test Map', true);
 
         $service = new ATMatchService($this->pdo);
         $service->insert($match);
@@ -111,13 +114,17 @@ class SqliteServicesTest extends TestCase
         $this->assertSame(1, $match->id);
         $this->assertCount(1, $matches);
         $this->assertTrue($matches[0]->games[0]->win);
+        $this->assertSame(Race::HUMAN, $matches[0]->games[0]->p1Race);
+        $this->assertSame(Race::ORC, $matches[0]->games[0]->p2Race);
+        $this->assertSame(Race::UNDEAD, $matches[0]->games[0]->op1Race);
+        $this->assertSame(Race::HUMAN, $matches[0]->games[0]->op2Race);
     }
 
     private function createPlayer(PlayerService $service, string $nickname, bool $isFromDreams): Player
     {
         $player = new Player();
         $player->nickname = $nickname;
-        $player->race = 'T';
+        $player->race = Race::HUMAN;
         $player->country = 'US';
         $player->isFromDreams = $isFromDreams;
         $service->insert($player);

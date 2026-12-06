@@ -1,12 +1,12 @@
 {% macro player(player, at) %}
     <img src="/img/flag/{{ player.country }}.png">
-    <img src="/img/race/{{ player.race }}.gif">
+    <img src="/img/race/{{ player.race.value }}.gif">
     <a href="/player/{{ player.id }}{{ at ? '/at' }}">{{ player.nickname }}</a>
 {% endmacro %}
 
 {% macro playerWithRace(player, race, withLink) %}
     <img src="/img/flag/{{ player.country }}.png">
-    <img src="/img/race/{{ race }}.gif">
+    <img src="/img/race/{{ race.value }}.gif">
     {% if withLink %}
         <a href="/player/{{ player.id }}/at">{{ player.nickname }}</a>
     {% else %}

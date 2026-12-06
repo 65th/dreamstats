@@ -21,10 +21,10 @@
                     {% endfor %}
                 </select>
                 <select class="form-select w-auto" name="race">
-                    <option value="h" {{ player.race == "h" ? "selected" }}>Human</option>
-                    <option value="o" {{ player.race == "o" ? "selected" }}>Orc</option>
-                    <option value="u" {{ player.race == "u" ? "selected" }}>Undead</option>
-                    <option value="n" {{ player.race == "n" ? "selected" }}>Night Elf</option>
+                    <option value="h" {{ player.race.value == "h" ? "selected" }}>Human</option>
+                    <option value="o" {{ player.race.value == "o" ? "selected" }}>Orc</option>
+                    <option value="u" {{ player.race.value == "u" ? "selected" }}>Undead</option>
+                    <option value="n" {{ player.race.value == "n" ? "selected" }}>Night Elf</option>
                 </select>
                   <input type="text" class="form-control w-auto" name="nickname" placeholder="Nickname"
                        value="{{ player.nickname }}">

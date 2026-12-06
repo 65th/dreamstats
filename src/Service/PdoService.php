@@ -3,6 +3,7 @@
 namespace Dreamstats\Service;
 
 use Dreamstats\Exception\InsertedIdIsNotIntegerException;
+use Dreamstats\Model\Race;
 use Dreamstats\Model\Player;
 use PDO;
 
@@ -53,7 +54,7 @@ abstract class PdoService
         $player->id = (int) $row[$prefix . 'id'];
         $player->nickname = $row[$prefix . 'nickname'];
         $player->country = $row[$prefix . 'country'];
-        $player->race = $row[$prefix . 'race'];
+        $player->race = Race::from($row[$prefix . 'race']);
         $player->isFromDreams = isset($row[$prefix . 'is_from_dreams']) && $row[$prefix . 'is_from_dreams'];
 
         return $player;

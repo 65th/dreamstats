@@ -77,7 +77,7 @@ class PlayerService extends PdoService
     {
         $options = [
             ":nickname" => $player->nickname,
-            ":race" => $player->race,
+            ":race" => $player->race->value,
             ":country" => $player->country,
             ":isFromDreams" => $player->isFromDreams
         ];

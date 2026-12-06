@@ -6,6 +6,7 @@ namespace Dreamstats\Controller;
 
 use Dreamstats\Model\ATGame;
 use Dreamstats\Model\ATMatch;
+use Dreamstats\Model\Race;
 use Dreamstats\Service\ATMatchService;
 use Dreamstats\Service\EventService;
 use Dreamstats\Service\PlayerService;
@@ -137,10 +138,10 @@ class ATMatchController extends DefaultController
         foreach ($form['games'] as $game) {
             $atMatch->games[] = new ATGame(
                 0,
-                $game['player1Race'],
-                $game['player2Race'],
-                $game['opponent1Race'],
-                $game['opponent2Race'],
+                Race::from($game['player1Race']),
+                Race::from($game['player2Race']),
+                Race::from($game['opponent1Race']),
+                Race::from($game['opponent2Race']),
                 trim($game['map']) ?: '?',
                 $game['win'] === 'true'
             );

@@ -8,6 +8,7 @@ use Dreamstats\Model\ATGame;
 use Dreamstats\Model\ATMatch;
 use Dreamstats\Model\Event;
 use Dreamstats\Model\Player;
+use Dreamstats\Model\Race;
 
 class ATMatchService extends PdoService
 {
@@ -70,10 +71,10 @@ FROM at_match a
         ]);
         foreach ($atMatch->games as $game) {
             $game->id = (int) $this->insertWithGeneratedId('at_game', [
-                'player1_race' => $game->p1Race,
-                'player2_race' => $game->p2Race,
-                'opponent1_race' => $game->op1Race,
-                'opponent2_race' => $game->op2Race,
+                'player1_race' => $game->p1Race->value,
+                'player2_race' => $game->p2Race->value,
+                'opponent1_race' => $game->op1Race->value,
+                'opponent2_race' => $game->op2Race->value,
                 'map' => $game->map,
                 'win' => $game->win,
                 'at_match_id' => $atMatch->id,
@@ -212,10 +213,10 @@ FROM at_match a
             }
             $atMatch->games[] = new ATGame(
                 $row['game_id'],
-                $row['player1_race'],
-                $row['player2_race'],
-                $row['opponent1_race'],
-                $row['opponent2_race'],
+                Race::from($row['player1_race']),
+                Race::from($row['player2_race']),
+                Race::from($row['opponent1_race']),
+                Race::from($row['opponent2_race']),
                 $row['map'],
                 (bool) $row['win'],
             );
@@ -230,7 +231,7 @@ FROM at_match a
         $player = new Player();
         $player->id = (int) $row[$prefix . '_id'];
         $player->nickname = $row[$prefix . '_nickname'];
-        $player->race = $row[$prefix . '_main_race'];
+        $player->race = Race::from($row[$prefix . '_main_race']);
         $player->country = $row[$prefix . '_country'];
         $player->isFromDreams = (bool) $row[$prefix . '_is_from_dreams'];
         return $player;

@@ -3,6 +3,7 @@
 namespace Dreamstats\Tests\Model;
 
 use Dreamstats\Model\Player;
+use Dreamstats\Model\Race;
 use Dreamstats\Model\Score;
 use Dreamstats\Model\SoloMatch;
 use Dreamstats\Model\Statistics;
@@ -15,9 +16,9 @@ class StatisticsTest extends TestCase
     public function get_aggregatesTotalsMapsAndEnemyRace(): void
     {
         $statistics = new Statistics([
-            $this->createMatch('h', new Score(3, 1)),
-            $this->createMatch('h', new Score(1, 2)),
-            $this->createMatch('o', new Score(2, 2)),
+            $this->createMatch(Race::HUMAN, new Score(3, 1)),
+            $this->createMatch(Race::HUMAN, new Score(1, 2)),
+            $this->createMatch(Race::ORC, new Score(2, 2)),
         ]);
 
         $result = $statistics->get();
@@ -43,7 +44,7 @@ class StatisticsTest extends TestCase
         $this->assertEquals(new Score(0, 0), $result['byRace']['n']['maps']);
     }
 
-    private function createMatch(string $enemyRace, Score $score): SoloMatch
+    private function createMatch(Race $enemyRace, Score $score): SoloMatch
     {
         $enemy = new Player();
         $enemy->race = $enemyRace;

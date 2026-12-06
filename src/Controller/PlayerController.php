@@ -4,6 +4,7 @@ namespace Dreamstats\Controller;
 
 use Dreamstats\Model\Countries;
 use Dreamstats\Model\Player;
+use Dreamstats\Model\Race;
 use Dreamstats\Model\Statistics;
 use Dreamstats\Service\SoloMatchService;
 use Dreamstats\Service\PlayerService;
@@ -74,7 +75,7 @@ class PlayerController extends DefaultController
         $data = $request->getParsedBody();
         $player = new Player();
         $player->nickname = $data['nickname'];
-        $player->race = $data['race'];
+        $player->race = Race::from($data['race']);
         $player->country = $data['country'];
         $player->isFromDreams = !empty($data['isFromDreams']);
 
